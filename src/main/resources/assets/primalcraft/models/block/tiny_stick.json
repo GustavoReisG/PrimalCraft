@@ -1,0 +1,21 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "primalcraft:block/tiny_stick",
+    "particle": "primalcraft:block/tiny_stick"
+  },
+  "elements": [
+    {
+      "from": [7.5, 0, 7.5],
+      "to": [8.5, 3.5, 8.5],
+      "faces": {
+        "north": { "uv": [6, 5, 9, 12], "texture": "#0" },
+        "east": { "uv": [3, 5, 6, 12], "texture": "#0" },
+        "south": { "uv": [12, 5, 15, 12], "texture": "#0" },
+        "west": { "uv": [9, 5, 12, 12], "texture": "#0" },
+        "up": { "uv": [6, 2, 9, 5], "rotation": 180, "texture": "#0" },
+        "down": { "uv": [6, 12, 9, 15], "rotation": 180, "texture": "#0" }
+      }
+    }
+  ]
+}

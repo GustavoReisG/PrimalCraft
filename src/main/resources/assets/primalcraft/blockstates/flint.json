@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "primalcraft:block/flint" },
+    "facing=south": { "model": "primalcraft:block/flint", "y": 180 },
+    "facing=west": { "model": "primalcraft:block/flint", "y": 90 },
+    "facing=east": { "model": "primalcraft:block/flint", "y": 270 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "primalcraft:flint_knife",
+    "primalcraft:obsidian_knife",
+    "primalcraft:copper_knife",
+    "primalcraft:amethyst_knife",
+    "primalcraft:iron_knife",
+    "primalcraft:golden_knife",
+    "primalcraft:diamond_knife",
+    "primalcraft:netherite_knife"
+  ]
+}
