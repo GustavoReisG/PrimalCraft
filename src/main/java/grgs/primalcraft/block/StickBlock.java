@@ -384,7 +384,7 @@ public class StickBlock extends HorizontalDirectionalBlock
             return InteractionResult.PASS;
         }
         ItemStack held = player.getItemInHand(hand);
-        if (!held.is(ModItems.TINY_STONE.get()))
+        if (!held.is(ModItems.SMALL_STONE.get()))
         {
             return InteractionResult.PASS;
         }
@@ -394,7 +394,7 @@ public class StickBlock extends HorizontalDirectionalBlock
             level.removeBlock(pos, false);
             ItemEntity drop = new ItemEntity(level,
                     pos.getX() + 0.5D, pos.getY() + 0.1D, pos.getZ() + 0.5D,
-                    new ItemStack(ModItems.TINY_STICK.get()));
+                    new ItemStack(ModItems.SMALL_STICK.get()));
             drop.setDefaultPickUpDelay();
             level.addFreshEntity(drop);
             level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.8f, 1.1f);

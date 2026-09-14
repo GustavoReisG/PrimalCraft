@@ -4,8 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import grgs.primalcraft.PrimalCraft;
 import grgs.primalcraft.block.FlintShardBlock;
+import grgs.primalcraft.block.ImprovisedWorkStationBlock;
 import grgs.primalcraft.block.entity.FlintShardBlockEntity;
-import grgs.primalcraft.block.entity.ModBlockEntities;
+import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
 import grgs.primalcraft.knapping.FlintShardCubeUVs;
 import grgs.primalcraft.knapping.PixelGrid;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,7 +26,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -60,8 +60,15 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
         {
             return;
         }
-
         Direction facing = state.getValue(FlintShardBlock.FACING);
+        renderPixels(entity.getPixels(), facing, 0.0f, poseStack, buffer, packedLight, packedOverlay);
+    }
+
+    /** Shared knapping slab draw (IWS uses yOffset = platform height). */
+    public static void renderPixels(PixelGrid pixels, Direction facing, float yOffset,
+                                    PoseStack poseStack, MultiBufferSource buffer,
+                                    int packedLight, int packedOverlay)
+    {
         TextureAtlasSprite sprite = WHITE.sprite();
         float u0 = sprite.getU0();
         float u1 = sprite.getU1();
@@ -77,24 +84,32 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
         {
             for (int col = 0; col < PixelGrid.SIZE; col++)
             {
-                if (!entity.hasPixel(col, row))
+                if (!pixels.get(col, row))
                 {
                     continue;
                 }
                 int idx = FlintShardCubeUVs.index(col, row);
-                if (!FlintShardCubeUVs.PRESENT[idx])
+                int r;
+                int g;
+                int b;
+                if (FlintShardCubeUVs.PRESENT[idx])
                 {
-                    continue;
+                    r = FlintShardCubeUVs.RED[idx];
+                    g = FlintShardCubeUVs.GREEN[idx];
+                    b = FlintShardCubeUVs.BLUE[idx];
                 }
-                int r = FlintShardCubeUVs.RED[idx];
-                int g = FlintShardCubeUVs.GREEN[idx];
-                int b = FlintShardCubeUVs.BLUE[idx];
-                boolean north = !entity.hasPixel(col, row - 1);
-                boolean south = !entity.hasPixel(col, row + 1);
-                boolean west = !entity.hasPixel(col - 1, row);
-                boolean east = !entity.hasPixel(col + 1, row);
-                renderCell(consumer, pose, normal, facing, col, row, u0, v0, u1, v1, r, g, b,
-                        north, south, west, east, packedLight, packedOverlay);
+                else
+                {
+                    r = 70;
+                    g = 68;
+                    b = 75;
+                }
+                boolean towardNorth = !pixels.get(col, row + 1);
+                boolean towardSouth = !pixels.get(col, row - 1);
+                boolean west = !pixels.get(col - 1, row);
+                boolean east = !pixels.get(col + 1, row);
+                renderCell(consumer, pose, normal, facing, col, row, yOffset, u0, v0, u1, v1, r, g, b,
+                        towardNorth, towardSouth, west, east, packedLight, packedOverlay);
             }
         }
 
@@ -102,7 +117,7 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
     }
 
     private static void renderCell(VertexConsumer consumer, Matrix4f pose, Matrix3f normal,
-                                   Direction facing, int col, int row,
+                                   Direction facing, int col, int row, float yOffset,
                                    float u0, float v0, float u1, float v1,
                                    int red, int green, int blue,
                                    boolean drawNorth, boolean drawSouth, boolean drawWest, boolean drawEast,
@@ -113,6 +128,8 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
         float x1 = w[1];
         float z0 = w[2];
         float z1 = w[3];
+        float y0 = yOffset;
+        float y1 = yOffset + HEIGHT;
 
         boolean wN;
         boolean wS;
@@ -150,10 +167,9 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
             }
         }
 
-        // Face de baixo em y=0, face de cima em y=1/16.
-        // Winding CCW na direção da normal (senão a de cima some e a de baixo aparece por cima).
-        float yDown = 0.0f;
-        float yUp = HEIGHT;
+        // Face de baixo / cima na plataforma (yOffset).
+        float yDown = y0;
+        float yUp = y1;
 
         // UP (+Y): CCW vista de cima
         quad(consumer, pose, normal, x0, yUp, z0, x0, yUp, z1, x1, yUp, z1, x1, yUp, z0, u0, v0, u1, v1, red, green, blue, light, overlay, 0, 1, 0);
@@ -207,16 +223,6 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
                 .endVertex();
     }
 
-    @Mod.EventBusSubscriber(modid = PrimalCraft.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class ModBus
-    {
-        @SubscribeEvent
-        public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
-        {
-            event.registerBlockEntityRenderer(ModBlockEntities.FLINT_SHARD.get(), FlintShardRenderer::new);
-        }
-    }
-
     @Mod.EventBusSubscriber(modid = PrimalCraft.MODID, value = Dist.CLIENT)
     public static final class ForgeBus
     {
@@ -227,26 +233,46 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
             BlockPos pos = hit.getBlockPos();
             Level level = event.getCamera().getEntity().level();
             BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof FlintShardBlock))
+
+            Direction facing;
+            int[] pixel;
+            VoxelShape shape;
+
+            if (state.getBlock() instanceof FlintShardBlock)
+            {
+                if (!(level.getBlockEntity(pos) instanceof FlintShardBlockEntity shard))
+                {
+                    return;
+                }
+                facing = state.getValue(FlintShardBlock.FACING);
+                pixel = FlintShardBlock.hitToPixel(facing, hit.getLocation(), pos, shard);
+                if (pixel == null || !shard.hasPixel(pixel[0], pixel[1]))
+                {
+                    event.setCanceled(true);
+                    return;
+                }
+                shape = FlintShardBlock.singlePixelShape(pixel[0], pixel[1], facing, 0.0D);
+            }
+            else if (state.getBlock() instanceof ImprovisedWorkStationBlock
+                    && level.getBlockEntity(pos) instanceof ImprovisedWorkStationBlockEntity iws
+                    && iws.hasKnapping())
+            {
+                facing = state.getValue(ImprovisedWorkStationBlock.FACING);
+                pixel = FlintShardBlock.hitToPixel(facing, hit.getLocation(), pos, iws::hasKnappingPixel);
+                if (pixel == null || !iws.hasKnappingPixel(pixel[0], pixel[1]))
+                {
+                    return;
+                }
+                event.setCanceled(true);
+                shape = FlintShardBlock.singlePixelShape(pixel[0], pixel[1], facing,
+                        ImprovisedWorkStationBlock.PLATFORM_HEIGHT);
+            }
+            else
             {
                 return;
             }
 
             event.setCanceled(true);
-
-            if (!(level.getBlockEntity(pos) instanceof FlintShardBlockEntity shard))
-            {
-                return;
-            }
-
-            Direction facing = state.getValue(FlintShardBlock.FACING);
-            int[] pixel = FlintShardBlock.hitToPixel(facing, hit.getLocation(), pos, shard);
-            if (pixel == null || !shard.hasPixel(pixel[0], pixel[1]))
-            {
-                return;
-            }
-
-            VoxelShape shape = FlintShardBlock.singlePixelShape(pixel[0], pixel[1], facing);
             Vec3 cam = event.getCamera().getPosition();
             PoseStack pose = event.getPoseStack();
             VertexConsumer lines = event.getMultiBufferSource().getBuffer(RenderType.lines());

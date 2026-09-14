@@ -5,10 +5,14 @@ import grgs.primalcraft.block.ModBlocks;
 import grgs.primalcraft.block.entity.ModBlockEntities;
 import grgs.primalcraft.item.ModCreativeTabs;
 import grgs.primalcraft.item.ModItems;
+import grgs.primalcraft.knapping.KnappingPatternReloadListener;
 import grgs.primalcraft.knapping.KnappingPatternsBootstrap;
+import grgs.primalcraft.knapping.PixelShapeReloadListener;
 import grgs.primalcraft.worldgen.ModFeatures;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -41,5 +45,12 @@ public class PrimalCraft
     {
         event.enqueueWork(KnappingPatternsBootstrap::registerAll);
         LOGGER.info("PrimalCraft loaded");
+    }
+
+    @SubscribeEvent
+    public void onAddReloadListeners(AddReloadListenerEvent event)
+    {
+        event.addListener(new KnappingPatternReloadListener());
+        event.addListener(new PixelShapeReloadListener());
     }
 }

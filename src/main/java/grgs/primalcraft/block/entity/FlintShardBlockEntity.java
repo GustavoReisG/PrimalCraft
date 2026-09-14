@@ -2,7 +2,7 @@ package grgs.primalcraft.block.entity;
 
 import grgs.primalcraft.block.FlintShardBlock;
 import grgs.primalcraft.item.ModItems;
-import grgs.primalcraft.knapping.FlintShardDefaultPixels;
+import grgs.primalcraft.knapping.FlintShardShapes;
 import grgs.primalcraft.knapping.KnappingPatterns;
 import grgs.primalcraft.knapping.PixelGrid;
 import net.minecraft.core.BlockPos;
@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class FlintShardBlockEntity extends BlockEntity
 {
-    private PixelGrid pixels = FlintShardDefaultPixels.create();
+    private PixelGrid pixels = FlintShardShapes.create();
     private Direction cachedFacing;
     private VoxelShape cachedFacingShape;
 
@@ -68,17 +68,15 @@ public class FlintShardBlockEntity extends BlockEntity
 
     public void resetToDefaultPixels()
     {
-        this.pixels = FlintShardDefaultPixels.create();
+        this.pixels = FlintShardShapes.create();
         invalidateShapeCache();
         setChanged();
         sync();
     }
 
-    private static final PixelGrid PRISTINE = FlintShardDefaultPixels.create();
-
     public boolean isPristine()
     {
-        return pixels.equalsGrid(PRISTINE);
+        return pixels.equalsGrid(FlintShardShapes.pristine());
     }
 
     public ItemStack resolveDrop()
@@ -105,7 +103,7 @@ public class FlintShardBlockEntity extends BlockEntity
         }
         else
         {
-            pixels = FlintShardDefaultPixels.create();
+            pixels = FlintShardShapes.create();
         }
         invalidateShapeCache();
     }
@@ -136,7 +134,7 @@ public class FlintShardBlockEntity extends BlockEntity
         }
         else
         {
-            pixels = FlintShardDefaultPixels.create();
+            pixels = FlintShardShapes.create();
         }
         invalidateShapeCache();
     }

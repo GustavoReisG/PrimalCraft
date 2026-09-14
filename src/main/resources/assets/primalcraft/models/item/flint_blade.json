@@ -1,1 +1,6 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"primalcraft:item/flint_blade"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "primalcraft:item/flint_blade"
+  }
+}

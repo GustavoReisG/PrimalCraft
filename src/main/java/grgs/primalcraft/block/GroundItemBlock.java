@@ -46,13 +46,6 @@ public class GroundItemBlock extends Block
         this.cloneItem = cloneItem;
     }
 
-    public static GroundItemBlock tinyStick()
-    {
-        // Matches models/block/tiny_stick.json (1×3.5×1 centered post)
-        return new GroundItemBlock(Block.box(7.5D, 0.0D, 7.5D, 8.5D, 3.5D, 8.5D),
-                MapColor.WOOD, SoundType.WOOD, 0.1f);
-    }
-
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {

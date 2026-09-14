@@ -400,7 +400,7 @@ public class FlintBlock extends HorizontalDirectionalBlock
             return InteractionResult.PASS;
         }
         ItemStack held = player.getItemInHand(hand);
-        if (!held.is(ModItems.TINY_STONE.get()))
+        if (!held.is(ModItems.SMALL_STONE.get()))
         {
             return InteractionResult.PASS;
         }

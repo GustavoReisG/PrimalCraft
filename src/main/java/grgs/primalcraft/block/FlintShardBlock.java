@@ -2,7 +2,6 @@ package grgs.primalcraft.block;
 
 import grgs.primalcraft.block.entity.FlintShardBlockEntity;
 import grgs.primalcraft.item.ModItems;
-import grgs.primalcraft.knapping.KnappingPatterns;
 import grgs.primalcraft.knapping.PixelGrid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -42,7 +42,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Flat ground knapping slab built from a 16x16 pixel grid (1/16 tall).
+ * Legacy knapping block registration (item places onto {@link ImprovisedWorkStationBlock} instead).
+ * Keeps pixel math / shape helpers shared with IWS knapping.
  */
 public class FlintShardBlock extends HorizontalDirectionalBlock implements EntityBlock
 {
@@ -66,11 +67,18 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
         builder.add(FACING);
     }
 
+    /** Never place as a free-standing block — use {@link grgs.primalcraft.item.FlintShardItem} on an IWS. */
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos)
+    {
+        return false;
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return null;
     }
 
     @Override
@@ -86,7 +94,6 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
     @Override
     public RenderShape getRenderShape(BlockState state)
     {
-        // BER draws cubes from NBT so knapping updates the visual.
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
@@ -119,68 +126,27 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit)
     {
-        if (hand != InteractionHand.MAIN_HAND)
-        {
-            return InteractionResult.PASS;
-        }
-        // Right hand = Tiny Stick, left hand = Tiny Stone
-        if (!player.getMainHandItem().is(ModItems.TINY_STICK.get())
-                || !player.getOffhandItem().is(ModItems.TINY_STONE.get()))
-        {
-            return InteractionResult.PASS;
-        }
-        if (!(level.getBlockEntity(pos) instanceof FlintShardBlockEntity shard))
-        {
-            return InteractionResult.PASS;
-        }
-
-        int[] pixel = hitToPixel(state.getValue(FACING), hit.getLocation(), pos, shard);
-        if (pixel == null)
-        {
-            return InteractionResult.PASS;
-        }
-
-        int px = pixel[0];
-        int py = pixel[1];
-        if (!shard.hasPixel(px, py))
-        {
-            return InteractionResult.PASS;
-        }
-
-        if (!level.isClientSide && shard.fracturePixel(px, py))
-        {
-            level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7f, 1.25f);
-            KnappingPatterns.match(shard.getPixels()).ifPresent(result ->
-            {
-                level.removeBlock(pos, false);
-                popResource(level, pos, result);
-                level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.9f, 1.0f);
-            });
-        }
-
-        player.swing(hand, true);
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.PASS;
     }
 
     @Nullable
     public static int[] hitToPixel(Direction facing, Vec3 location, BlockPos pos)
     {
-        return hitToPixel(facing, location, pos, null);
+        return hitToPixel(facing, location, pos, (x, y) -> true);
     }
 
     /**
-     * Maps a hit to a grid cell using the same transform as rendering.
+     * Maps a hit to a grid cell. {@code hasPixel} snaps to a neighbour when the exact cell is empty.
      */
     @Nullable
     public static int[] hitToPixel(Direction facing, Vec3 location, BlockPos pos,
-                                   @Nullable FlintShardBlockEntity shard)
+                                   java.util.function.BiPredicate<Integer, Integer> hasPixel)
     {
         double lx = location.x - pos.getX();
         double lz = location.z - pos.getZ();
         lx = Mth.clamp(lx, 0.0D, 0.9999D);
         lz = Mth.clamp(lz, 0.0D, 0.9999D);
 
-        // Inverse of {@link #localCellToWorld}.
         double localX;
         double localZ;
         switch (facing)
@@ -188,34 +154,33 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
             case SOUTH ->
             {
                 localX = 1.0D - lx;
-                localZ = 1.0D - lz;
+                localZ = lz;
             }
             case WEST ->
             {
                 localX = 1.0D - lz;
-                localZ = lx;
+                localZ = 1.0D - lx;
             }
             case EAST ->
             {
                 localX = lz;
-                localZ = 1.0D - lx;
+                localZ = lx;
             }
             default ->
-            { // NORTH
+            {
                 localX = lx;
-                localZ = lz;
+                localZ = 1.0D - lz;
             }
         }
 
         int px = Mth.clamp((int) (localX * PixelGrid.SIZE), 0, PixelGrid.SIZE - 1);
         int py = Mth.clamp((int) (localZ * PixelGrid.SIZE), 0, PixelGrid.SIZE - 1);
 
-        if (shard == null || shard.hasPixel(px, py))
+        if (hasPixel.test(px, py))
         {
             return new int[]{px, py};
         }
 
-        // Snap to nearest solid neighbour in local cell space.
         int bestX = -1;
         int bestY = -1;
         double bestDist = Double.MAX_VALUE;
@@ -225,7 +190,7 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
             {
                 int nx = px + dx;
                 int ny = py + dy;
-                if (!shard.hasPixel(nx, ny))
+                if (!hasPixel.test(nx, ny))
                 {
                     continue;
                 }
@@ -243,37 +208,44 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
         return bestX >= 0 ? new int[]{bestX, bestY} : null;
     }
 
-    /**
-     * Local cell (col,row) → world AABB in 0-1 block space. Shared by BER + outline.
-     * Returns float[]{x0,x1,z0,z1}.
-     */
+    @Nullable
+    public static int[] hitToPixel(Direction facing, Vec3 location, BlockPos pos,
+                                   FlintShardBlockEntity shard)
+    {
+        return hitToPixel(facing, location, pos, shard::hasPixel);
+    }
+
     public static float[] localCellToWorld(Direction facing, int col, int row)
     {
-        float lx0 = col / 16.0f;
-        float lx1 = (col + 1) / 16.0f;
-        float lz0 = row / 16.0f;
-        float lz1 = (row + 1) / 16.0f;
+        float mx0 = col / 16.0f;
+        float mx1 = (col + 1) / 16.0f;
+        float mz0 = (PixelGrid.SIZE - 1 - row) / 16.0f;
+        float mz1 = (PixelGrid.SIZE - row) / 16.0f;
         return switch (facing)
         {
-            case SOUTH -> new float[]{1.0f - lx1, 1.0f - lx0, 1.0f - lz1, 1.0f - lz0};
-            case WEST -> new float[]{lz0, lz1, 1.0f - lx1, 1.0f - lx0};
-            case EAST -> new float[]{1.0f - lz1, 1.0f - lz0, lx0, lx1};
-            default -> new float[]{lx0, lx1, lz0, lz1}; // NORTH
+            case SOUTH -> new float[]{1.0f - mx1, 1.0f - mx0, 1.0f - mz1, 1.0f - mz0};
+            case WEST -> new float[]{mz0, mz1, 1.0f - mx1, 1.0f - mx0};
+            case EAST -> new float[]{1.0f - mz1, 1.0f - mz0, mx0, mx1};
+            default -> new float[]{mx0, mx1, mz0, mz1};
         };
     }
 
-    /** Single 1/16 cube in world space for the given facing (matches BER). */
     public static VoxelShape singlePixelShape(int px, int py, Direction facing)
     {
+        return singlePixelShape(px, py, facing, 0.0D);
+    }
+
+    /** Pixel cube with bottom at {@code yOffset} (block-local). */
+    public static VoxelShape singlePixelShape(int px, int py, Direction facing, double yOffset)
+    {
         float[] w = localCellToWorld(facing, px, py);
-        return Shapes.box(w[0], 0.0D, w[2], w[1], 1.0D / 16.0D, w[3]);
+        return Shapes.box(w[0], yOffset, w[2], w[1], yOffset + 1.0D / 16.0D, w[3]);
     }
 
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state,
                               @Nullable BlockEntity blockEntity, ItemStack tool)
     {
-        // Breaking with hand/pickaxe destroys the entire shard (all pixels).
         if (!level.isClientSide && blockEntity instanceof FlintShardBlockEntity shard)
         {
             ItemStack drop = shard.resolveDrop();
@@ -301,8 +273,12 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
         return stack;
     }
 
-    /** Builds outline/collision from solid pixels using the same transform as the BER. */
     public static VoxelShape shapeFromPixels(PixelGrid pixels, Direction facing)
+    {
+        return shapeFromPixels(pixels, facing, 0.0D);
+    }
+
+    public static VoxelShape shapeFromPixels(PixelGrid pixels, Direction facing, double yOffset)
     {
         VoxelShape shape = Shapes.empty();
         for (int y = 0; y < PixelGrid.SIZE; y++)
@@ -313,7 +289,7 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
                 {
                     continue;
                 }
-                shape = Shapes.joinUnoptimized(shape, singlePixelShape(x, y, facing), BooleanOp.OR);
+                shape = Shapes.joinUnoptimized(shape, singlePixelShape(x, y, facing, yOffset), BooleanOp.OR);
             }
         }
         return shape.optimize();
@@ -322,27 +298,5 @@ public class FlintShardBlock extends HorizontalDirectionalBlock implements Entit
     public static VoxelShape shapeFromPixels(PixelGrid pixels)
     {
         return shapeFromPixels(pixels, Direction.NORTH);
-    }
-
-    public static VoxelShape rotateShapeY(VoxelShape shape, Direction facing)
-    {
-        int times = switch (facing)
-        {
-            case EAST -> 1;
-            case SOUTH -> 2;
-            case WEST -> 3;
-            default -> 0;
-        };
-        VoxelShape result = shape;
-        for (int i = 0; i < times; i++)
-        {
-            VoxelShape[] buffer = {Shapes.empty()};
-            result.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) ->
-                    buffer[0] = Shapes.joinUnoptimized(buffer[0],
-                            Shapes.box(minZ, minY, 1.0D - maxX, maxZ, maxY, 1.0D - minX),
-                            BooleanOp.OR));
-            result = buffer[0];
-        }
-        return result.optimize();
     }
 }

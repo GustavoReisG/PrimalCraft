@@ -17,6 +17,15 @@ public final class ModBlockEntities
             BLOCK_ENTITIES.register("flint_shard",
                     () -> BlockEntityType.Builder.of(FlintShardBlockEntity::new, ModBlocks.FLINT_SHARD.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<StoneStationBlockEntity>> STONE_PILE =
+            BLOCK_ENTITIES.register("stone_pile",
+                    () -> BlockEntityType.Builder.of(StoneStationBlockEntity::new, ModBlocks.STONE_PILE.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<ImprovisedWorkStationBlockEntity>> IMPROVISED_WORK_STATION =
+            BLOCK_ENTITIES.register("improvised_work_station",
+                    () -> BlockEntityType.Builder.of(ImprovisedWorkStationBlockEntity::new,
+                            ModBlocks.IMPROVISED_WORK_STATION.get()).build(null));
+
     public static void register(IEventBus eventBus)
     {
         BLOCK_ENTITIES.register(eventBus);

@@ -31,7 +31,8 @@ public final class KnappingPatterns
     {
         for (Pattern pattern : PATTERNS)
         {
-            if (pattern.requiredPixels.equalsGrid(current))
+            // Placement facing rotates the visual; accept any rotation/mirror of the target.
+            if (pattern.requiredPixels.equalsGridAnyOrientation(current))
             {
                 return Optional.of(pattern.result.copy());
             }

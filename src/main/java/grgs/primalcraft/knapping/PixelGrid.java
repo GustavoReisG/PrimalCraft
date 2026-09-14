@@ -1,13 +1,14 @@
 package grgs.primalcraft.knapping;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
-
-import java.util.BitSet;
-
 /**
  * 16x16 pixel grid addressed as A1..P16 (columns A-P, rows 1-16).
  * Values are 0 (empty / transparent) or 1 (solid).
+ * <p>
+ * Model-space convention (before block FACING is applied):
+ * <ul>
+ *   <li>Columns A->P: west -> east (left -> right looking from south toward north)</li>
+ *   <li>Rows 1->16: south face -> north face</li>
+ * </ul>
  */
 public final class PixelGrid
 {
@@ -26,7 +27,7 @@ public final class PixelGrid
         System.arraycopy(other.values, 0, this.values, 0, COUNT);
     }
 
-    public static PixelGrid fromBitSet(BitSet mask)
+    public static PixelGrid fromBitSet(java.util.BitSet mask)
     {
         PixelGrid grid = new PixelGrid();
         for (int i = 0; i < COUNT; i++)
@@ -38,8 +39,8 @@ public final class PixelGrid
 
     public static String key(int x, int y)
     {
-        char col = (char) ('A' + Mth.clamp(x, 0, SIZE - 1));
-        int row = Mth.clamp(y, 0, SIZE - 1) + 1;
+        char col = (char) ('A' + net.minecraft.util.Mth.clamp(x, 0, SIZE - 1));
+        int row = net.minecraft.util.Mth.clamp(y, 0, SIZE - 1) + 1;
         return col + Integer.toString(row);
     }
 
@@ -118,9 +119,72 @@ public final class PixelGrid
         return true;
     }
 
-    public BitSet toBitSet()
+    /** True if {@code other} matches this grid under any 90° rotation or mirror. */
+    public boolean equalsGridAnyOrientation(PixelGrid other)
     {
-        BitSet bits = new BitSet(COUNT);
+        if (other == null)
+        {
+            return false;
+        }
+        if (equalsGrid(other))
+        {
+            return true;
+        }
+        PixelGrid rotated = this;
+        for (int i = 0; i < 3; i++)
+        {
+            rotated = rotated.rotate90Clockwise();
+            if (rotated.equalsGrid(other))
+            {
+                return true;
+            }
+        }
+        PixelGrid mirrored = mirrorHorizontal();
+        if (mirrored.equalsGrid(other))
+        {
+            return true;
+        }
+        rotated = mirrored;
+        for (int i = 0; i < 3; i++)
+        {
+            rotated = rotated.rotate90Clockwise();
+            if (rotated.equalsGrid(other))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public PixelGrid rotate90Clockwise()
+    {
+        PixelGrid out = new PixelGrid();
+        for (int y = 0; y < SIZE; y++)
+        {
+            for (int x = 0; x < SIZE; x++)
+            {
+                out.values[index(SIZE - 1 - y, x)] = values[index(x, y)];
+            }
+        }
+        return out;
+    }
+
+    public PixelGrid mirrorHorizontal()
+    {
+        PixelGrid out = new PixelGrid();
+        for (int y = 0; y < SIZE; y++)
+        {
+            for (int x = 0; x < SIZE; x++)
+            {
+                out.values[index(SIZE - 1 - x, y)] = values[index(x, y)];
+            }
+        }
+        return out;
+    }
+
+    public java.util.BitSet toBitSet()
+    {
+        java.util.BitSet bits = new java.util.BitSet(COUNT);
         for (int i = 0; i < COUNT; i++)
         {
             if (values[i] == 1)
@@ -131,9 +195,9 @@ public final class PixelGrid
         return bits;
     }
 
-    public CompoundTag save()
+    public net.minecraft.nbt.CompoundTag save()
     {
-        CompoundTag tag = new CompoundTag();
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         for (int y = 0; y < SIZE; y++)
         {
             for (int x = 0; x < SIZE; x++)
@@ -144,7 +208,7 @@ public final class PixelGrid
         return tag;
     }
 
-    public void load(CompoundTag tag)
+    public void load(net.minecraft.nbt.CompoundTag tag)
     {
         for (int y = 0; y < SIZE; y++)
         {
@@ -163,12 +227,35 @@ public final class PixelGrid
         }
     }
 
-    public static PixelGrid fromTag(CompoundTag tag)
+    public static PixelGrid fromTag(net.minecraft.nbt.CompoundTag tag)
     {
         PixelGrid grid = new PixelGrid();
         if (tag != null)
         {
             grid.load(tag);
+        }
+        return grid;
+    }
+
+    /**
+     * Loads A1..P16 keys from a JSON object ({@code 0}/{@code 1}). Missing keys are empty.
+     */
+    public static PixelGrid fromJsonPixels(com.google.gson.JsonObject pixels)
+    {
+        PixelGrid grid = new PixelGrid();
+        if (pixels == null)
+        {
+            return grid;
+        }
+        for (var entry : pixels.entrySet())
+        {
+            int[] xy = parseKey(entry.getKey());
+            if (xy == null)
+            {
+                continue;
+            }
+            int value = entry.getValue().getAsInt();
+            grid.set(xy[0], xy[1], value != 0);
         }
         return grid;
     }

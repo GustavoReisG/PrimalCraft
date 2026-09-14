@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "primalcraft:block/tiny_stone" },
-    "facing=south": { "model": "primalcraft:block/tiny_stone", "y": 180 },
-    "facing=west": { "model": "primalcraft:block/tiny_stone", "y": 90 },
-    "facing=east": { "model": "primalcraft:block/tiny_stone", "y": 270 }
-  }
-}

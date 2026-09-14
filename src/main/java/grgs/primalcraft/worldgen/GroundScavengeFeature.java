@@ -3,7 +3,7 @@ package grgs.primalcraft.worldgen;
 import grgs.primalcraft.block.FlintBlock;
 import grgs.primalcraft.block.ModBlocks;
 import grgs.primalcraft.block.StickBlock;
-import grgs.primalcraft.block.TinyStoneBlock;
+import grgs.primalcraft.block.SmallStoneBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -21,9 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Places Tiny Stone / Flint / Stick on top of grass during worldgen.
- * Tiny Stone & Flint: 0.5% each. Stick: 0.5% if a log exists within radius 10 (all axes).
- * Tiny Stone / Flint / Stick facing: 25% each horizontal direction.
+ * Places Small Stone / Flint / Stick on top of grass during worldgen.
+ * Small Stone & Flint: 0.5% each. Stick: 0.5% if a log exists within radius 10 (all axes).
+ * Small Stone / Flint / Stick facing: 25% each horizontal direction.
  */
 public class GroundScavengeFeature extends Feature<NoneFeatureConfiguration>
 {
@@ -68,7 +68,7 @@ public class GroundScavengeFeature extends Feature<NoneFeatureConfiguration>
                 List<Block> candidates = new ArrayList<>(3);
                 if (random.nextFloat() < SPAWN_CHANCE)
                 {
-                    candidates.add(ModBlocks.TINY_STONE.get());
+                    candidates.add(ModBlocks.SMALL_STONE.get());
                 }
                 if (random.nextFloat() < SPAWN_CHANCE)
                 {
@@ -96,10 +96,10 @@ public class GroundScavengeFeature extends Feature<NoneFeatureConfiguration>
                     Direction facing = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
                     state = state.setValue(StickBlock.FACING, facing);
                 }
-                else if (chosen instanceof TinyStoneBlock)
+                else if (chosen instanceof SmallStoneBlock)
                 {
                     Direction facing = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
-                    state = state.setValue(TinyStoneBlock.FACING, facing);
+                    state = state.setValue(SmallStoneBlock.FACING, facing);
                 }
                 if (state.canSurvive(level, mutable))
                 {

@@ -21,13 +21,15 @@ public final class ModItems
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, PrimalCraft.MODID);
 
     // Placeable ground blocks
-    public static final RegistryObject<Item> TINY_STONE = ITEMS.register("tiny_stone",
-            () -> new BlockItem(ModBlocks.TINY_STONE.get(), new Item.Properties()));
-    public static final RegistryObject<Item> TINY_STICK = ITEMS.register("tiny_stick",
-            () -> new BlockItem(ModBlocks.TINY_STICK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SMALL_STONE = ITEMS.register("small_stone",
+            () -> new SmallStoneItem(ModBlocks.SMALL_STONE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SMALL_STICK = ITEMS.register("small_stick",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> NATURAL_FIBER = ITEMS.register("natural_fiber",
+            () -> new Item(new Item.Properties()));
     // Flint / Stick blocks are placed with vanilla minecraft:flint and minecraft:stick
     public static final RegistryObject<Item> FLINT_SHARD = ITEMS.register("flint_shard",
-            () -> new BlockItem(ModBlocks.FLINT_SHARD.get(), new Item.Properties()));
+            () -> new FlintShardItem(new Item.Properties()));
 
     // Materials
     public static final RegistryObject<Item> OBSIDIAN_SHARD = ITEMS.register("obsidian_shard",
@@ -153,49 +155,73 @@ public final class ModItems
     public static final RegistryObject<Item> FLINT_PICKAXE_HEAD = part("flint_pickaxe_head");
     public static final RegistryObject<Item> FLINT_SHOVEL_HEAD = part("flint_shovel_head");
     public static final RegistryObject<Item> FLINT_AXE_HEAD = part("flint_axe_head");
+    public static final RegistryObject<Item> FLINT_HOE_HEAD = part("flint_hoe_head");
     public static final RegistryObject<Item> FLINT_BLADE = part("flint_blade");
+    public static final RegistryObject<Item> FLINT_LONGBLADE = part("flint_longblade");
+    public static final RegistryObject<Item> FLINT_SWORD_SUPPORT = part("flint_sword_support");
     public static final RegistryObject<Item> FLINT_ARMOR_PLATE = part("flint_armor_plate");
 
     public static final RegistryObject<Item> OBSIDIAN_PICKAXE_HEAD = part("obsidian_pickaxe_head");
     public static final RegistryObject<Item> OBSIDIAN_SHOVEL_HEAD = part("obsidian_shovel_head");
     public static final RegistryObject<Item> OBSIDIAN_AXE_HEAD = part("obsidian_axe_head");
+    public static final RegistryObject<Item> OBSIDIAN_HOE_HEAD = part("obsidian_hoe_head");
     public static final RegistryObject<Item> OBSIDIAN_BLADE = part("obsidian_blade");
+    public static final RegistryObject<Item> OBSIDIAN_LONGBLADE = part("obsidian_longblade");
+    public static final RegistryObject<Item> OBSIDIAN_SWORD_SUPPORT = part("obsidian_sword_support");
     public static final RegistryObject<Item> OBSIDIAN_ARMOR_PLATE = part("obsidian_armor_plate");
 
     public static final RegistryObject<Item> COPPER_PICKAXE_HEAD = part("copper_pickaxe_head");
     public static final RegistryObject<Item> COPPER_SHOVEL_HEAD = part("copper_shovel_head");
     public static final RegistryObject<Item> COPPER_AXE_HEAD = part("copper_axe_head");
+    public static final RegistryObject<Item> COPPER_HOE_HEAD = part("copper_hoe_head");
     public static final RegistryObject<Item> COPPER_BLADE = part("copper_blade");
+    public static final RegistryObject<Item> COPPER_LONGBLADE = part("copper_longblade");
+    public static final RegistryObject<Item> COPPER_SWORD_SUPPORT = part("copper_sword_support");
     public static final RegistryObject<Item> COPPER_ARMOR_PLATE = part("copper_armor_plate");
 
     public static final RegistryObject<Item> AMETHYST_PICKAXE_HEAD = part("amethyst_pickaxe_head");
     public static final RegistryObject<Item> AMETHYST_SHOVEL_HEAD = part("amethyst_shovel_head");
     public static final RegistryObject<Item> AMETHYST_AXE_HEAD = part("amethyst_axe_head");
+    public static final RegistryObject<Item> AMETHYST_HOE_HEAD = part("amethyst_hoe_head");
     public static final RegistryObject<Item> AMETHYST_BLADE = part("amethyst_blade");
+    public static final RegistryObject<Item> AMETHYST_LONGBLADE = part("amethyst_longblade");
+    public static final RegistryObject<Item> AMETHYST_SWORD_SUPPORT = part("amethyst_sword_support");
     public static final RegistryObject<Item> AMETHYST_ARMOR_PLATE = part("amethyst_armor_plate");
 
     public static final RegistryObject<Item> IRON_PICKAXE_HEAD = part("iron_pickaxe_head");
     public static final RegistryObject<Item> IRON_SHOVEL_HEAD = part("iron_shovel_head");
     public static final RegistryObject<Item> IRON_AXE_HEAD = part("iron_axe_head");
+    public static final RegistryObject<Item> IRON_HOE_HEAD = part("iron_hoe_head");
     public static final RegistryObject<Item> IRON_BLADE = part("iron_blade");
+    public static final RegistryObject<Item> IRON_LONGBLADE = part("iron_longblade");
+    public static final RegistryObject<Item> IRON_SWORD_SUPPORT = part("iron_sword_support");
     public static final RegistryObject<Item> IRON_ARMOR_PLATE = part("iron_armor_plate");
 
     public static final RegistryObject<Item> GOLDEN_PICKAXE_HEAD = part("golden_pickaxe_head");
     public static final RegistryObject<Item> GOLDEN_SHOVEL_HEAD = part("golden_shovel_head");
     public static final RegistryObject<Item> GOLDEN_AXE_HEAD = part("golden_axe_head");
+    public static final RegistryObject<Item> GOLDEN_HOE_HEAD = part("golden_hoe_head");
     public static final RegistryObject<Item> GOLDEN_BLADE = part("golden_blade");
+    public static final RegistryObject<Item> GOLDEN_LONGBLADE = part("golden_longblade");
+    public static final RegistryObject<Item> GOLDEN_SWORD_SUPPORT = part("golden_sword_support");
     public static final RegistryObject<Item> GOLDEN_ARMOR_PLATE = part("golden_armor_plate");
 
     public static final RegistryObject<Item> DIAMOND_PICKAXE_HEAD = part("diamond_pickaxe_head");
     public static final RegistryObject<Item> DIAMOND_SHOVEL_HEAD = part("diamond_shovel_head");
     public static final RegistryObject<Item> DIAMOND_AXE_HEAD = part("diamond_axe_head");
+    public static final RegistryObject<Item> DIAMOND_HOE_HEAD = part("diamond_hoe_head");
     public static final RegistryObject<Item> DIAMOND_BLADE = part("diamond_blade");
+    public static final RegistryObject<Item> DIAMOND_LONGBLADE = part("diamond_longblade");
+    public static final RegistryObject<Item> DIAMOND_SWORD_SUPPORT = part("diamond_sword_support");
     public static final RegistryObject<Item> DIAMOND_ARMOR_PLATE = part("diamond_armor_plate");
 
     public static final RegistryObject<Item> NETHERITE_PICKAXE_HEAD = part("netherite_pickaxe_head");
     public static final RegistryObject<Item> NETHERITE_SHOVEL_HEAD = part("netherite_shovel_head");
     public static final RegistryObject<Item> NETHERITE_AXE_HEAD = part("netherite_axe_head");
+    public static final RegistryObject<Item> NETHERITE_HOE_HEAD = part("netherite_hoe_head");
     public static final RegistryObject<Item> NETHERITE_BLADE = part("netherite_blade");
+    public static final RegistryObject<Item> NETHERITE_LONGBLADE = part("netherite_longblade");
+    public static final RegistryObject<Item> NETHERITE_SWORD_SUPPORT = part("netherite_sword_support");
     public static final RegistryObject<Item> NETHERITE_ARMOR_PLATE = part("netherite_armor_plate");
 
     private static RegistryObject<Item> part(String name)
