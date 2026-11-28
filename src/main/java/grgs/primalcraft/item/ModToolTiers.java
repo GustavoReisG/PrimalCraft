@@ -17,7 +17,10 @@ import java.util.List;
 
 /**
  * Progression (weakest → strongest):
- * Flint → Gold → Copper → Iron → Obsidian → Amethyst → Diamond → Netherite
+ * Flint → Copper → Iron → Amethyst → Diamond → Obsidian → Netherite
+ * <p>
+ * Harvest: Flint = stone; Copper/Iron = iron; Amethyst/Diamond = diamond;
+ * Obsidian/Netherite = netherite (end-game).
  */
 public final class ModToolTiers
 {
@@ -25,40 +28,40 @@ public final class ModToolTiers
     {
     }
 
-    // level 0 | dura 100 | speed 3.5 | dmg 1.0 | before Gold
+    // stone (1)
     public static final Tier FLINT = TierSortingRegistry.registerTier(
-            new ForgeTier(0, 100, 3.5f, 1.0f, 5, Tags.Blocks.NEEDS_WOOD_TOOL,
-                    () -> Ingredient.of(modItem("flint_shard"))),
+            new ForgeTier(1, 100, 3.5f, 1.0f, 5, BlockTags.NEEDS_STONE_TOOL,
+                    () -> Ingredient.of(modItem("flint_plate"))),
             new ResourceLocation(PrimalCraft.MODID, "flint"),
             List.of(Tiers.WOOD),
-            List.of(Tiers.GOLD)
+            List.of()
     );
 
-    // level 1 | dura 180 | speed 5.0 | dmg 1.5 | after Gold, before Iron
+    // iron (2)
     public static final Tier COPPER = TierSortingRegistry.registerTier(
-            new ForgeTier(1, 180, 5.0f, 1.5f, 8, BlockTags.NEEDS_STONE_TOOL,
+            new ForgeTier(2, 180, 5.0f, 1.5f, 8, BlockTags.NEEDS_IRON_TOOL,
                     () -> Ingredient.of(Items.COPPER_INGOT)),
             new ResourceLocation(PrimalCraft.MODID, "copper"),
-            List.of(Tiers.GOLD),
+            List.of(FLINT),
             List.of(Tiers.IRON)
     );
 
-    // level 2 | dura 500 | speed 6.5 | dmg 2.0 | after Iron, before Amethyst
-    public static final Tier OBSIDIAN = TierSortingRegistry.registerTier(
-            new ForgeTier(2, 500, 6.5f, 2.0f, 10, BlockTags.NEEDS_IRON_TOOL,
-                    () -> Ingredient.of(modItem("obsidian_shard"))),
-            new ResourceLocation(PrimalCraft.MODID, "obsidian"),
-            List.of(Tiers.IRON),
-            List.of(Tiers.DIAMOND)
-    );
-
-    // level 3 | dura 900 | speed 7.5 | dmg 2.5 | after Obsidian, before Diamond
+    // diamond (3) — after Iron, before Diamond
     public static final Tier AMETHYST = TierSortingRegistry.registerTier(
             new ForgeTier(3, 900, 7.5f, 2.5f, 16, BlockTags.NEEDS_DIAMOND_TOOL,
                     () -> Ingredient.of(Items.AMETHYST_SHARD)),
             new ResourceLocation(PrimalCraft.MODID, "amethyst"),
-            List.of(OBSIDIAN),
+            List.of(Tiers.IRON),
             List.of(Tiers.DIAMOND)
+    );
+
+    // netherite (4) — after Diamond, before Netherite
+    public static final Tier OBSIDIAN = TierSortingRegistry.registerTier(
+            new ForgeTier(4, 500, 6.5f, 2.0f, 10, Tags.Blocks.NEEDS_NETHERITE_TOOL,
+                    () -> Ingredient.of(modItem("obsidian_shard"))),
+            new ResourceLocation(PrimalCraft.MODID, "obsidian"),
+            List.of(Tiers.DIAMOND),
+            List.of(Tiers.NETHERITE)
     );
 
     private static ItemLike modItem(String path)

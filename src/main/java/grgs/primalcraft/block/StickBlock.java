@@ -1,13 +1,9 @@
 package grgs.primalcraft.block;
 
-import grgs.primalcraft.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -379,28 +375,7 @@ public class StickBlock extends HorizontalDirectionalBlock
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit)
     {
-        if (hand != InteractionHand.MAIN_HAND)
-        {
-            return InteractionResult.PASS;
-        }
-        ItemStack held = player.getItemInHand(hand);
-        if (!held.is(ModItems.SMALL_STONE.get()))
-        {
-            return InteractionResult.PASS;
-        }
-
-        if (!level.isClientSide)
-        {
-            level.removeBlock(pos, false);
-            ItemEntity drop = new ItemEntity(level,
-                    pos.getX() + 0.5D, pos.getY() + 0.1D, pos.getZ() + 0.5D,
-                    new ItemStack(ModItems.SMALL_STICK.get()));
-            drop.setDefaultPickUpDelay();
-            level.addFreshEntity(drop);
-            level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.8f, 1.1f);
-        }
-
-        player.swing(hand, true);
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        // Stick is only worked (broken into a small stick) on an Improvised Work Station.
+        return InteractionResult.PASS;
     }
 }

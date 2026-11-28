@@ -17,18 +17,17 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Places Small Stone / Flint / Stick on top of grass during worldgen.
- * Small Stone & Flint: 0.5% each. Stick: 0.5% if a log exists within radius 10 (all axes).
- * Small Stone / Flint / Stick facing: 25% each horizontal direction.
+ * Places Small Stone / Flint / Stick on valid ground during worldgen.
+ * Walks down from the surface heightmap so forest canopy does not hide grass/dirt.
  */
 public class GroundScavengeFeature extends Feature<NoneFeatureConfiguration>
 {
-    public static final float SPAWN_CHANCE = 0.005f;
+    public static final float STONE_CHANCE = 0.012f;
+    public static final float FLINT_CHANCE = 0.008f;
+    public static final float STICK_CHANCE = 0.005f;
     public static final int LOG_RADIUS = 10;
+    private static final int SEARCH_DEPTH = 24;
 
     private static final Direction[] HORIZONTAL = Direction.Plane.HORIZONTAL.stream().toArray(Direction[]::new);
 
@@ -58,52 +57,36 @@ public class GroundScavengeFeature extends Feature<NoneFeatureConfiguration>
                 int z = minZ + dz;
                 int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
 
-                BlockPos placePos = findGrassSurface(level, mutable, x, surfaceY, z);
+                BlockPos placePos = findGroundSurface(level, mutable, x, surfaceY, z);
                 if (placePos == null)
                 {
                     continue;
                 }
                 mutable.set(placePos);
 
-                List<Block> candidates = new ArrayList<>(3);
-                if (random.nextFloat() < SPAWN_CHANCE)
-                {
-                    candidates.add(ModBlocks.SMALL_STONE.get());
-                }
-                if (random.nextFloat() < SPAWN_CHANCE)
-                {
-                    candidates.add(ModBlocks.FLINT.get());
-                }
-                if (random.nextFloat() < SPAWN_CHANCE && hasLogNearby(level, mutable, LOG_RADIUS))
-                {
-                    candidates.add(ModBlocks.STICK.get());
-                }
-
-                if (candidates.isEmpty())
+                Block chosen = pickBlock(random, level, mutable);
+                if (chosen == null)
                 {
                     continue;
                 }
 
-                Block chosen = candidates.get(random.nextInt(candidates.size()));
                 BlockState state = chosen.defaultBlockState();
+                Direction facing = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
                 if (chosen instanceof FlintBlock)
                 {
-                    Direction facing = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
                     state = state.setValue(FlintBlock.FACING, facing);
                 }
                 else if (chosen instanceof StickBlock)
                 {
-                    Direction facing = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
                     state = state.setValue(StickBlock.FACING, facing);
                 }
                 else if (chosen instanceof SmallStoneBlock)
                 {
-                    Direction facing = HORIZONTAL[random.nextInt(HORIZONTAL.length)];
                     state = state.setValue(SmallStoneBlock.FACING, facing);
                 }
                 if (state.canSurvive(level, mutable))
                 {
-                    level.setBlock(mutable, state, Block.UPDATE_ALL);
+                    level.setBlock(mutable, state, Block.UPDATE_CLIENTS);
                     placedAny = true;
                 }
             }
@@ -112,24 +95,56 @@ public class GroundScavengeFeature extends Feature<NoneFeatureConfiguration>
         return placedAny;
     }
 
-    private static BlockPos findGrassSurface(WorldGenLevel level, BlockPos.MutableBlockPos mutable,
-                                            int x, int surfaceY, int z)
+    private static Block pickBlock(RandomSource random, WorldGenLevel level, BlockPos pos)
     {
-        for (int dy = 0; dy <= 2; dy++)
+        if (random.nextFloat() < STONE_CHANCE)
         {
-            int y = surfaceY - dy;
+            return ModBlocks.SMALL_STONE.get();
+        }
+        if (random.nextFloat() < FLINT_CHANCE)
+        {
+            return ModBlocks.FLINT.get();
+        }
+        if (random.nextFloat() < STICK_CHANCE && hasLogNearby(level, pos, LOG_RADIUS))
+        {
+            return ModBlocks.STICK.get();
+        }
+        return null;
+    }
+
+    private static BlockPos findGroundSurface(WorldGenLevel level, BlockPos.MutableBlockPos mutable,
+                                              int x, int surfaceY, int z)
+    {
+        int minY = Math.max(level.getMinBuildHeight() + 1, surfaceY - SEARCH_DEPTH);
+        for (int y = surfaceY; y >= minY; y--)
+        {
             mutable.set(x, y, z);
             BlockState at = level.getBlockState(mutable);
             if (!(at.isAir() || at.canBeReplaced()))
             {
                 continue;
             }
-            if (level.getBlockState(mutable.below()).is(Blocks.GRASS_BLOCK))
+            BlockState below = level.getBlockState(mutable.below());
+            if (isSpawnGround(below)
+                    && Block.isFaceFull(below.getCollisionShape(level, mutable.below()), Direction.UP))
             {
                 return mutable.immutable();
             }
         }
         return null;
+    }
+
+    private static boolean isSpawnGround(BlockState state)
+    {
+        return state.is(Blocks.GRASS_BLOCK)
+                || state.is(BlockTags.DIRT)
+                || state.is(BlockTags.SAND)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.GRANITE)
+                || state.is(Blocks.DIORITE)
+                || state.is(Blocks.MOSS_BLOCK);
     }
 
     /**

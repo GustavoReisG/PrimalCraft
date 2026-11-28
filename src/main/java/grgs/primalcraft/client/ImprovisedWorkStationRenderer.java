@@ -3,14 +3,18 @@ package grgs.primalcraft.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import grgs.primalcraft.block.FlintShardBlock;
 import grgs.primalcraft.block.ImprovisedWorkStationBlock;
 import grgs.primalcraft.block.StoneStationGrid;
 import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
-import grgs.primalcraft.client.FlintShardRenderer;
+import grgs.primalcraft.knapping.PixelGrid;
+import grgs.primalcraft.pottery.JarMetal;
+import grgs.primalcraft.item.CarveGuide;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -57,17 +61,61 @@ public class ImprovisedWorkStationRenderer implements BlockEntityRenderer<Improv
         if (entity.hasKnapping() && entity.getKnappingPixels() != null)
         {
             FlintShardRenderer.renderPixels(entity.getKnappingPixels(), facing,
-                    ImprovisedWorkStationBlock.PLATFORM_HEIGHT, poseStack, buffer, packedLight, packedOverlay);
+                    ImprovisedWorkStationBlock.PLATFORM_HEIGHT, poseStack, buffer, packedLight, packedOverlay,
+                    entity.getKnappingMaterial());
+            if (CarveGuideRenderer.holdingChisel())
+            {
+                CarveGuide.getSelected(CarveGuideRenderer.heldChisel(), CarveGuide.Kind.FLINT).ifPresent(guide -> {
+                    if (guide.flintPixels() != null)
+                    {
+                        CarveGuideRenderer.renderFlintGuide(guide.flintPixels(), facing,
+                                ImprovisedWorkStationBlock.PLATFORM_HEIGHT, poseStack, buffer, packedLight);
+                    }
+                });
+            }
             return;
         }
 
-        List<ItemStack> stacks = entity.getItems();
+        if (entity.hasMold() && entity.getMoldPixels() != null)
+        {
+            float y = ImprovisedWorkStationBlock.PLATFORM_HEIGHT;
+            ClayMoldRenderer.renderPixels(entity.getMoldPixels(), facing, y, entity.isMoldFired(),
+                    poseStack, buffer, packedLight, packedOverlay);
+            renderMoldExtras(entity, facing, y, poseStack, buffer, packedLight, packedOverlay);
+            return;
+        }
+
+        renderFlatStacks(this.itemRenderer, entity.getItems(), facing,
+                ImprovisedWorkStationBlock.PLATFORM_HEIGHT, poseStack, buffer, packedLight, packedOverlay);
+    }
+
+    /** Mold cast fill + tool-part preview sitting in the cavity. */
+    public static void renderMoldExtras(ImprovisedWorkStationBlockEntity entity, Direction facing, float platformY,
+                                        PoseStack poseStack, MultiBufferSource buffer,
+                                        int packedLight, int packedOverlay)
+    {
+        if (entity.isCasting() && entity.getCastMetal() != null)
+        {
+            renderCastFill(entity, facing, platformY, poseStack, buffer, packedLight, packedOverlay);
+        }
+        if (entity.hasItem())
+        {
+            renderMoldAlignedItems(entity, facing, platformY, poseStack, buffer, packedLight, packedOverlay);
+        }
+    }
+
+    /**
+     * Flat items as a true 16×16 face quad (same footprint as knapping panes / molds).
+     * 3D/block items keep FIXED at half-scale so they don't explode.
+     */
+    public static void renderFlatStacks(ItemRenderer itemRenderer, List<ItemStack> stacks, Direction facing,
+                                        float platformY, PoseStack poseStack, MultiBufferSource buffer,
+                                        int packedLight, int packedOverlay)
+    {
         if (stacks.isEmpty())
         {
             return;
         }
-
-        double baseY = ImprovisedWorkStationBlock.PLATFORM_HEIGHT + (1.0D / 32.0D);
         for (int i = 0; i < stacks.size(); i++)
         {
             ItemStack stack = stacks.get(i);
@@ -75,15 +123,186 @@ public class ImprovisedWorkStationRenderer implements BlockEntityRenderer<Improv
             {
                 continue;
             }
-            poseStack.pushPose();
-            poseStack.translate(0.5D, baseY + i * (1.0D / 32.0D), 0.5D);
-            applyFlatFacing(poseStack, facing);
-
-            BakedModel model = this.itemRenderer.getModel(stack, entity.getLevel(), null, 0);
-            this.itemRenderer.render(stack, ItemDisplayContext.FIXED, false, poseStack, buffer,
-                    packedLight, packedOverlay, model);
-            poseStack.popPose();
+            float y = platformY + (1.0f / 32.0f) + i * (1.0f / 32.0f);
+            BakedModel model = itemRenderer.getModel(stack, null, null, 0);
+            if (model.isGui3d())
+            {
+                poseStack.pushPose();
+                poseStack.translate(0.5D, y, 0.5D);
+                applyFlatFacing(poseStack, facing);
+                itemRenderer.render(stack, ItemDisplayContext.FIXED, false, poseStack, buffer,
+                        packedLight, packedOverlay, model);
+                poseStack.popPose();
+            }
+            else
+            {
+                renderFlatItemQuad(model, facing, y, poseStack, buffer, packedLight, packedOverlay);
+            }
         }
+    }
+
+    /** Maps the item sprite onto the full block top, matching pane/shard size. */
+    private static void renderFlatItemQuad(BakedModel model, Direction facing, float y,
+                                           PoseStack poseStack, MultiBufferSource buffer,
+                                           int packedLight, int packedOverlay)
+    {
+        float[] p00 = moldUvToWorld(facing, 0f, 0f);
+        float[] p10 = moldUvToWorld(facing, 16f, 0f);
+        float[] p11 = moldUvToWorld(facing, 16f, 16f);
+        float[] p01 = moldUvToWorld(facing, 0f, 16f);
+        TextureAtlasSprite sprite = model.getParticleIcon();
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(sprite.atlasLocation()));
+        poseStack.pushPose();
+        Matrix4f pose = poseStack.last().pose();
+        Matrix3f normal = poseStack.last().normal();
+        fillVert(consumer, pose, normal, p00[0], y, p00[1], sprite.getU0(), sprite.getV0(),
+                packedLight, packedOverlay, 0, 1, 0);
+        fillVert(consumer, pose, normal, p10[0], y, p10[1], sprite.getU1(), sprite.getV0(),
+                packedLight, packedOverlay, 0, 1, 0);
+        fillVert(consumer, pose, normal, p11[0], y, p11[1], sprite.getU1(), sprite.getV1(),
+                packedLight, packedOverlay, 0, 1, 0);
+        fillVert(consumer, pose, normal, p01[0], y, p01[1], sprite.getU0(), sprite.getV1(),
+                packedLight, packedOverlay, 0, 1, 0);
+        poseStack.popPose();
+    }
+
+    /**
+     * Flat item on the mold, 16×16 mapped with the same col/row facing as the cavity.
+     */
+    private static void renderMoldAlignedItems(ImprovisedWorkStationBlockEntity entity, Direction facing,
+                                               float platformY, PoseStack poseStack, MultiBufferSource buffer,
+                                               int packedLight, int packedOverlay)
+    {
+        float y = platformY + (0.5f / 16.0f);
+        float[] p00 = moldUvToWorld(facing, 0f, 0f);
+        float[] p10 = moldUvToWorld(facing, 16f, 0f);
+        float[] p11 = moldUvToWorld(facing, 16f, 16f);
+        float[] p01 = moldUvToWorld(facing, 0f, 16f);
+
+        poseStack.pushPose();
+        Matrix4f pose = poseStack.last().pose();
+        Matrix3f normal = poseStack.last().normal();
+        for (ItemStack stack : entity.getItems())
+        {
+            if (stack.isEmpty())
+            {
+                continue;
+            }
+            BakedModel model = Minecraft.getInstance().getItemRenderer()
+                    .getModel(stack, entity.getLevel(), null, 0);
+            TextureAtlasSprite sprite = model.getParticleIcon();
+            VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(sprite.atlasLocation()));
+            fillVert(consumer, pose, normal, p00[0], y, p00[1], sprite.getU0(), sprite.getV0(),
+                    packedLight, packedOverlay, 0, 1, 0);
+            fillVert(consumer, pose, normal, p10[0], y, p10[1], sprite.getU1(), sprite.getV0(),
+                    packedLight, packedOverlay, 0, 1, 0);
+            fillVert(consumer, pose, normal, p11[0], y, p11[1], sprite.getU1(), sprite.getV1(),
+                    packedLight, packedOverlay, 0, 1, 0);
+            fillVert(consumer, pose, normal, p01[0], y, p01[1], sprite.getU0(), sprite.getV1(),
+                    packedLight, packedOverlay, 0, 1, 0);
+        }
+        poseStack.popPose();
+    }
+
+    /** Continuous col/row (0..16) → world XZ, same convention as {@link FlintShardBlock#localCellToWorld}. */
+    private static float[] moldUvToWorld(Direction facing, float col, float row)
+    {
+        float mx = col / 16.0f;
+        float mz = (16.0f - row) / 16.0f;
+        return switch (facing)
+        {
+            case SOUTH -> new float[]{1.0f - mx, 1.0f - mz};
+            case WEST -> new float[]{mz, 1.0f - mx};
+            case EAST -> new float[]{1.0f - mz, mx};
+            default -> new float[]{mx, mz};
+        };
+    }
+
+    private static void renderCastFill(ImprovisedWorkStationBlockEntity entity, Direction facing,
+                                       float platformY, PoseStack poseStack, MultiBufferSource buffer,
+                                       int packedLight, int packedOverlay)
+    {
+        JarMetal metal = entity.getCastMetal();
+        PixelGrid mold = entity.getMoldPixels();
+        if (metal == null || mold == null || entity.getLevel() == null)
+        {
+            return;
+        }
+        float height = entity.castFillHeight(entity.getLevel(), Minecraft.getInstance().getFrameTime());
+        if (height <= 0.001f)
+        {
+            return;
+        }
+
+        BlockState texState = metal.metalBlock().defaultBlockState();
+        TextureAtlasSprite sprite = Minecraft.getInstance().getBlockRenderer()
+                .getBlockModelShaper()
+                .getBlockModel(texState)
+                .getParticleIcon();
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
+
+        poseStack.pushPose();
+        Matrix4f pose = poseStack.last().pose();
+        Matrix3f normal = poseStack.last().normal();
+        float y0 = platformY;
+        float y1 = y0 + height;
+
+        boolean anyCavity = false;
+        for (int row = 0; row < PixelGrid.SIZE && !anyCavity; row++)
+        {
+            for (int col = 0; col < PixelGrid.SIZE; col++)
+            {
+                if (!mold.get(col, row))
+                {
+                    anyCavity = true;
+                    break;
+                }
+            }
+        }
+
+        for (int row = 0; row < PixelGrid.SIZE; row++)
+        {
+            for (int col = 0; col < PixelGrid.SIZE; col++)
+            {
+                boolean cavity = !mold.get(col, row);
+                if (!cavity && anyCavity)
+                {
+                    continue;
+                }
+                if (!anyCavity && (col < 3 || col > 12 || row < 3 || row > 12))
+                {
+                    continue;
+                }
+                float[] w = FlintShardBlock.localCellToWorld(facing, col, row);
+                float x0 = w[0];
+                float x1 = w[1];
+                float z0 = w[2];
+                float z1 = w[3];
+                float u0 = sprite.getU(col);
+                float u1 = sprite.getU(col + 1);
+                float v0 = sprite.getV(row);
+                float v1 = sprite.getV(row + 1);
+                // Top
+                fillVert(consumer, pose, normal, x0, y1, z0, u0, v0, packedLight, packedOverlay, 0, 1, 0);
+                fillVert(consumer, pose, normal, x0, y1, z1, u0, v1, packedLight, packedOverlay, 0, 1, 0);
+                fillVert(consumer, pose, normal, x1, y1, z1, u1, v1, packedLight, packedOverlay, 0, 1, 0);
+                fillVert(consumer, pose, normal, x1, y1, z0, u1, v0, packedLight, packedOverlay, 0, 1, 0);
+                // Sides (thin rising slab)
+                fillVert(consumer, pose, normal, x0, y0, z0, u0, v1, packedLight, packedOverlay, 0, 0, -1);
+                fillVert(consumer, pose, normal, x1, y0, z0, u1, v1, packedLight, packedOverlay, 0, 0, -1);
+                fillVert(consumer, pose, normal, x1, y1, z0, u1, v0, packedLight, packedOverlay, 0, 0, -1);
+                fillVert(consumer, pose, normal, x0, y1, z0, u0, v0, packedLight, packedOverlay, 0, 0, -1);
+            }
+        }
+        poseStack.popPose();
+    }
+
+    private static void fillVert(VertexConsumer consumer, Matrix4f pose, Matrix3f normal,
+                                 float x, float y, float z, float u, float v,
+                                 int light, int overlay, float nx, float ny, float nz)
+    {
+        consumer.vertex(pose, x, y, z).color(255, 255, 255, 255).uv(u, v)
+                .overlayCoords(overlay).uv2(light).normal(normal, nx, ny, nz).endVertex();
     }
 
     /** Flat on platform; texture bottom toward FACING. Fix E/W so they are not upside-down. */

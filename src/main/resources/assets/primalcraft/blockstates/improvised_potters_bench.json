@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "primalcraft:block/improvised_potters_bench" },
+    "facing=south": { "model": "primalcraft:block/improvised_potters_bench", "y": 180 },
+    "facing=west": { "model": "primalcraft:block/improvised_potters_bench", "y": 270 },
+    "facing=east": { "model": "primalcraft:block/improvised_potters_bench", "y": 90 }
+  }
+}

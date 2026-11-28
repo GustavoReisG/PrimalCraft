@@ -25,7 +25,7 @@ public class FlintShardBlockEntity extends BlockEntity
 
     public FlintShardBlockEntity(BlockPos pos, BlockState state)
     {
-        super(ModBlockEntities.FLINT_SHARD.get(), pos, state);
+        super(ModBlockEntities.FLINT_PLATE.get(), pos, state);
     }
 
     public PixelGrid getPixels()
@@ -63,6 +63,10 @@ public class FlintShardBlockEntity extends BlockEntity
         invalidateShapeCache();
         setChanged();
         sync();
+        if (pixels.isEmpty() && level != null && !level.isClientSide)
+        {
+            level.removeBlock(worldPosition, false);
+        }
         return true;
     }
 
@@ -83,7 +87,7 @@ public class FlintShardBlockEntity extends BlockEntity
     {
         if (isPristine())
         {
-            return new ItemStack(ModItems.FLINT_SHARD.get());
+            return new ItemStack(ModItems.FLINT_PLATE.get());
         }
         return KnappingPatterns.match(pixels).orElse(ItemStack.EMPTY);
     }

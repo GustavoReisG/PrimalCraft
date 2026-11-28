@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "primalcraft:block/primal_oven" },
+    "facing=south": { "model": "primalcraft:block/primal_oven", "y": 180 },
+    "facing=west": { "model": "primalcraft:block/primal_oven", "y": 270 },
+    "facing=east": { "model": "primalcraft:block/primal_oven", "y": 90 }
+  }
+}

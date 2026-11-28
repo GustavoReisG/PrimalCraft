@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "primalcraft:item/fired_clay_mold_knife_blade"
+  }
+}

@@ -93,6 +93,19 @@ public final class PixelGrid
         values[index(x, y)] = (byte) (solid ? 1 : 0);
     }
 
+    public static PixelGrid full()
+    {
+        PixelGrid grid = new PixelGrid();
+        for (int y = 0; y < SIZE; y++)
+        {
+            for (int x = 0; x < SIZE; x++)
+            {
+                grid.set(x, y, true);
+            }
+        }
+        return grid;
+    }
+
     public boolean clear(int x, int y)
     {
         if (!get(x, y))
@@ -100,6 +113,18 @@ public final class PixelGrid
             return false;
         }
         set(x, y, false);
+        return true;
+    }
+
+    public boolean isEmpty()
+    {
+        for (int i = 0; i < COUNT; i++)
+        {
+            if (values[i] != 0)
+            {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -256,6 +281,38 @@ public final class PixelGrid
             }
             int value = entry.getValue().getAsInt();
             grid.set(xy[0], xy[1], value != 0);
+        }
+        return grid;
+    }
+
+    /**
+     * Builds a grid from a mask image. White / bright (luma ≥ 128) → 1, black / dark → 0.
+     * Images larger than 16×16 are nearest-neighbor sampled into the grid.
+     * <p>
+     * {@link NativeImage#getPixelRGBA} returns ABGR packed as {@code A << 24 | B << 16 | G << 8 | R}.
+     */
+    public static PixelGrid fromMaskImage(com.mojang.blaze3d.platform.NativeImage image)
+    {
+        PixelGrid grid = new PixelGrid();
+        if (image == null)
+        {
+            return grid;
+        }
+        int w = Math.max(1, image.getWidth());
+        int h = Math.max(1, image.getHeight());
+        for (int y = 0; y < SIZE; y++)
+        {
+            for (int x = 0; x < SIZE; x++)
+            {
+                int sx = Math.min(w - 1, (x * w) / SIZE);
+                int sy = Math.min(h - 1, (y * h) / SIZE);
+                int abgr = image.getPixelRGBA(sx, sy);
+                int r = abgr & 0xFF;
+                int g = (abgr >> 8) & 0xFF;
+                int b = (abgr >> 16) & 0xFF;
+                int luma = (r * 30 + g * 59 + b * 11) / 100;
+                grid.set(x, y, luma >= 128);
+            }
         }
         return grid;
     }

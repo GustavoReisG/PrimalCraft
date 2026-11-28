@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "primalcraft:block/flint_shard" },
-    "facing=south": { "model": "primalcraft:block/flint_shard", "y": 180 },
-    "facing=west": { "model": "primalcraft:block/flint_shard", "y": 270 },
-    "facing=east": { "model": "primalcraft:block/flint_shard", "y": 90 }
-  }
-}

@@ -1,13 +1,13 @@
 package grgs.primalcraft.knapping;
 
 /**
- * Default flint-shard occupancy grid (A1..P16), loaded from datapack
- * data/&lt;namespace&gt;/pixel_shapes/flint_shard.json.
+ * Default flint-plate occupancy grid, loaded from
+ * {@code data/<namespace>/knapping_patterns/flint_plate.png} (white=1, black=0).
+ * Default fallback is a full 16×16 solid plate.
  * <p>
  * Coordinate convention (model space before FACING rotate):
- * Columns A-P = west to east (left to right looking from south toward north).
- * Rows 1-16 = south face to north face.
- * Placed blocks use FACING = placerLook.getOpposite() so the north face points at the player.
+ * Columns A-P = west → east; rows 1-16 = south → north.
+ * IWS sets FACING = playerLook.opposite() so texture/item bottom faces the player.
  */
 public final class FlintShardShapes
 {
@@ -32,31 +32,16 @@ public final class FlintShardShapes
         return DEFAULT;
     }
 
-    /** Hardcoded fallback if the datapack file is missing. */
+    /** Hardcoded fallback if the datapack file is missing: full plate. */
     private static PixelGrid fallback()
     {
         PixelGrid grid = new PixelGrid();
-        byte[] values = new byte[]{
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,
-                0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
-                0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
-                0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-                0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-                0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-                0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
-                0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,
-                0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
-                0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
-                0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        };
-        for (int i = 0; i < PixelGrid.COUNT; i++)
+        for (int y = 0; y < PixelGrid.SIZE; y++)
         {
-            grid.set(i % PixelGrid.SIZE, i / PixelGrid.SIZE, values[i] != 0);
+            for (int x = 0; x < PixelGrid.SIZE; x++)
+            {
+                grid.set(x, y, true);
+            }
         }
         return grid;
     }

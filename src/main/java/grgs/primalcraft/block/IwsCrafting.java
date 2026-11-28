@@ -1,5 +1,6 @@
 package grgs.primalcraft.block;
 
+import grgs.primalcraft.item.ChiselCrafting;
 import grgs.primalcraft.item.ModItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -12,13 +13,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Improvised Work Station assembly rules (flint / copper only for now).
+ * Improvised Work Station assembly rules (flint / copper only).
+ * Iron+ tools are assembled on the {@link WorkStationBlock} with a hammer.
  */
 public final class IwsCrafting
 {
     public enum Material
     {
-        FLINT, COPPER
+        FLINT, COPPER, GOLD
     }
 
     public enum PartRole
@@ -31,7 +33,9 @@ public final class IwsCrafting
         HOE_HEAD,
         BLADE,
         LONGBLADE,
-        SWORD_SUPPORT
+        SWORD_SUPPORT,
+        CHISEL_HEAD,
+        HAMMER_HEAD
     }
 
     public record Part(Material material, PartRole role)
@@ -71,6 +75,12 @@ public final class IwsCrafting
         {
             return Optional.of(new Part(null, PartRole.SMALL_STICK));
         }
+        // IWS only finishes flint / copper chisels; iron+ go on the work station.
+        if (is(item, ModItems.FLINT_CHISEL_HEAD) || is(item, ModItems.COPPER_CHISEL_HEAD))
+        {
+            return Optional.of(new Part(is(item, ModItems.COPPER_CHISEL_HEAD) ? Material.COPPER : Material.FLINT,
+                    PartRole.CHISEL_HEAD));
+        }
         return matchMaterialPart(item);
     }
 
@@ -91,6 +101,8 @@ public final class IwsCrafting
         if (is(item, ModItems.COPPER_BLADE)) return Optional.of(new Part(Material.COPPER, PartRole.BLADE));
         if (is(item, ModItems.COPPER_LONGBLADE)) return Optional.of(new Part(Material.COPPER, PartRole.LONGBLADE));
         if (is(item, ModItems.COPPER_SWORD_SUPPORT)) return Optional.of(new Part(Material.COPPER, PartRole.SWORD_SUPPORT));
+        if (is(item, ModItems.COPPER_HAMMER_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.HAMMER_HEAD));
+        if (is(item, ModItems.GOLDEN_HAMMER_HEAD)) return Optional.of(new Part(Material.GOLD, PartRole.HAMMER_HEAD));
 
         return Optional.empty();
     }
@@ -168,7 +180,8 @@ public final class IwsCrafting
                 return false;
             }
         }
-        return isToolPartial(roles) || isKnifePartial(roles) || isSwordPartial(roles);
+        return isToolPartial(roles) || isKnifePartial(roles) || isChiselPartial(roles)
+                || isSwordPartial(roles) || isHammerPartial(roles);
     }
 
     private static boolean isToolPartial(EnumSet<PartRole> roles)
@@ -214,6 +227,30 @@ public final class IwsCrafting
         return roles.contains(PartRole.SMALL_STICK) || roles.contains(PartRole.BLADE);
     }
 
+    private static boolean isChiselPartial(EnumSet<PartRole> roles)
+    {
+        EnumSet<PartRole> leftover = EnumSet.copyOf(roles);
+        leftover.remove(PartRole.SMALL_STICK);
+        leftover.remove(PartRole.CHISEL_HEAD);
+        if (!leftover.isEmpty())
+        {
+            return false;
+        }
+        return roles.contains(PartRole.SMALL_STICK) || roles.contains(PartRole.CHISEL_HEAD);
+    }
+
+    private static boolean isHammerPartial(EnumSet<PartRole> roles)
+    {
+        EnumSet<PartRole> leftover = EnumSet.copyOf(roles);
+        leftover.remove(PartRole.STICK);
+        leftover.remove(PartRole.HAMMER_HEAD);
+        if (!leftover.isEmpty())
+        {
+            return false;
+        }
+        return roles.contains(PartRole.STICK) || roles.contains(PartRole.HAMMER_HEAD);
+    }
+
     private static boolean isSwordPartial(EnumSet<PartRole> roles)
     {
         EnumSet<PartRole> leftover = EnumSet.copyOf(roles);
@@ -245,7 +282,11 @@ public final class IwsCrafting
                 || item == ModItems.COPPER_SHOVEL.get()
                 || item == ModItems.COPPER_HOE.get()
                 || item == ModItems.COPPER_SWORD.get()
-                || item == ModItems.COPPER_KNIFE.get();
+                || item == ModItems.COPPER_KNIFE.get()
+                || item == ModItems.FLINT_CHISEL.get()
+                || item == ModItems.COPPER_CHISEL.get()
+                || item == ModItems.COPPER_HAMMER.get()
+                || item == ModItems.GOLDEN_HAMMER.get();
     }
 
     public static Optional<ItemStack> tryCraft(List<ItemStack> stacks)
@@ -260,11 +301,6 @@ public final class IwsCrafting
             }
             parts.add(p.get());
         }
-        Material mat = lockedMaterial(parts);
-        if (mat == null)
-        {
-            return Optional.empty();
-        }
 
         EnumSet<PartRole> roles = EnumSet.noneOf(PartRole.class);
         for (Part p : parts)
@@ -272,6 +308,37 @@ public final class IwsCrafting
             roles.add(p.role());
         }
 
+        if (parts.size() == 2 && roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.CHISEL_HEAD))
+        {
+            for (ItemStack stack : stacks)
+            {
+                Optional<ItemStack> chisel = ChiselCrafting.chiselFor(stack);
+                if (chisel.isPresent())
+                {
+                    return chisel;
+                }
+            }
+            return Optional.empty();
+        }
+
+        Material mat = lockedMaterial(parts);
+        if (mat == null)
+        {
+            return Optional.empty();
+        }
+
+        if (parts.size() == 2 && roles.contains(PartRole.STICK) && roles.contains(PartRole.HAMMER_HEAD))
+        {
+            if (mat == Material.COPPER)
+            {
+                return Optional.of(new ItemStack(ModItems.COPPER_HAMMER.get()));
+            }
+            if (mat == Material.GOLD)
+            {
+                return Optional.of(new ItemStack(ModItems.GOLDEN_HAMMER.get()));
+            }
+            return Optional.empty();
+        }
         if (parts.size() == 2 && roles.contains(PartRole.STICK) && roles.contains(PartRole.PICKAXE_HEAD))
         {
             return Optional.of(new ItemStack(tool(mat, PartRole.PICKAXE_HEAD)));
@@ -322,7 +389,47 @@ public final class IwsCrafting
         return roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.BLADE);
     }
 
-    /** Cord (fiber/string) finishes tools & swords; stone finishes knives. */
+    /** Chisel = small stick + chisel head (finished with a small stone). */
+    public static boolean isChiselAssembly(List<ItemStack> stacks)
+    {
+        if (stacks.size() != 2)
+        {
+            return false;
+        }
+        EnumSet<PartRole> roles = EnumSet.noneOf(PartRole.class);
+        for (ItemStack stack : stacks)
+        {
+            Optional<Part> p = identify(stack);
+            if (p.isEmpty())
+            {
+                return false;
+            }
+            roles.add(p.get().role());
+        }
+        return roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.CHISEL_HEAD);
+    }
+
+    /** Copper/gold hammer = stick + hammer head (finished with fiber / string). */
+    public static boolean isHammerAssembly(List<ItemStack> stacks)
+    {
+        if (stacks.size() != 2)
+        {
+            return false;
+        }
+        EnumSet<PartRole> roles = EnumSet.noneOf(PartRole.class);
+        for (ItemStack stack : stacks)
+        {
+            Optional<Part> p = identify(stack);
+            if (p.isEmpty())
+            {
+                return false;
+            }
+            roles.add(p.get().role());
+        }
+        return roles.contains(PartRole.STICK) && roles.contains(PartRole.HAMMER_HEAD);
+    }
+
+    /** Cord (fiber/string) finishes tools, swords & copper hammer; stone finishes knives & chisels. */
     public static boolean isCordBinder(ItemStack stack)
     {
         return !stack.isEmpty()
@@ -335,7 +442,7 @@ public final class IwsCrafting
         {
             return false;
         }
-        if (isKnifeAssembly(assembly))
+        if (isKnifeAssembly(assembly) || isChiselAssembly(assembly))
         {
             return binder.is(ModItems.SMALL_STONE.get());
         }
@@ -352,6 +459,7 @@ public final class IwsCrafting
             case HOE_HEAD -> mat == Material.FLINT ? ModItems.FLINT_HOE.get() : ModItems.COPPER_HOE.get();
             case BLADE -> mat == Material.FLINT ? ModItems.FLINT_KNIFE.get() : ModItems.COPPER_KNIFE.get();
             case LONGBLADE, SWORD_SUPPORT -> mat == Material.FLINT ? ModItems.FLINT_SWORD.get() : ModItems.COPPER_SWORD.get();
+            case HAMMER_HEAD -> mat == Material.GOLD ? ModItems.GOLDEN_HAMMER.get() : ModItems.COPPER_HAMMER.get();
             default -> Items.AIR;
         };
     }

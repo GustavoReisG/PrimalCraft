@@ -5,9 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import grgs.primalcraft.PrimalCraft;
 import grgs.primalcraft.block.FlintShardBlock;
 import grgs.primalcraft.block.ImprovisedWorkStationBlock;
+import grgs.primalcraft.block.WorkStationBlock;
 import grgs.primalcraft.block.entity.FlintShardBlockEntity;
 import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
+import grgs.primalcraft.block.entity.WorkStationBlockEntity;
 import grgs.primalcraft.knapping.FlintShardCubeUVs;
+import grgs.primalcraft.knapping.KnappingMaterial;
 import grgs.primalcraft.knapping.PixelGrid;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -34,8 +37,9 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * Cubes use baked RGB (vertex color × white atlas sprite) — no flint atlas bleed.
- * Down face at y=0, up face at y=1/16 (matches Blockbench from/to).
+ * Cubes use per-cell RGB from {@link FlintShardCubeUVs} (flint_plate.png 1:1)
+ * times a white atlas sprite — no flint atlas bleed.
+ * Down face at y=0, up face at y=1/16.
  * Outline uses the same world transform as rendering.
  */
 public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEntity>
@@ -69,12 +73,21 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
                                     PoseStack poseStack, MultiBufferSource buffer,
                                     int packedLight, int packedOverlay)
     {
+        renderPixels(pixels, facing, yOffset, poseStack, buffer, packedLight, packedOverlay,
+                KnappingMaterial.FLINT);
+    }
+
+    public static void renderPixels(PixelGrid pixels, Direction facing, float yOffset,
+                                    PoseStack poseStack, MultiBufferSource buffer,
+                                    int packedLight, int packedOverlay, KnappingMaterial material)
+    {
         TextureAtlasSprite sprite = WHITE.sprite();
         float u0 = sprite.getU0();
         float u1 = sprite.getU1();
         float v0 = sprite.getV0();
         float v1 = sprite.getV1();
         VertexConsumer consumer = WHITE.buffer(buffer, RenderType::entitySolid);
+        boolean obsidian = material == KnappingMaterial.OBSIDIAN;
 
         poseStack.pushPose();
         Matrix4f pose = poseStack.last().pose();
@@ -92,7 +105,22 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
                 int r;
                 int g;
                 int b;
-                if (FlintShardCubeUVs.PRESENT[idx])
+                if (obsidian)
+                {
+                    if (ObsidianPlateColors.PRESENT[idx])
+                    {
+                        r = ObsidianPlateColors.RED[idx];
+                        g = ObsidianPlateColors.GREEN[idx];
+                        b = ObsidianPlateColors.BLUE[idx];
+                    }
+                    else
+                    {
+                        r = 18;
+                        g = 10;
+                        b = 28;
+                    }
+                }
+                else if (FlintShardCubeUVs.PRESENT[idx])
                 {
                     r = FlintShardCubeUVs.RED[idx];
                     g = FlintShardCubeUVs.GREEN[idx];
@@ -266,6 +294,20 @@ public class FlintShardRenderer implements BlockEntityRenderer<FlintShardBlockEn
                 event.setCanceled(true);
                 shape = FlintShardBlock.singlePixelShape(pixel[0], pixel[1], facing,
                         ImprovisedWorkStationBlock.PLATFORM_HEIGHT);
+            }
+            else if (state.getBlock() instanceof WorkStationBlock
+                    && level.getBlockEntity(pos) instanceof WorkStationBlockEntity ws
+                    && ws.hasKnapping())
+            {
+                facing = state.getValue(WorkStationBlock.FACING);
+                pixel = FlintShardBlock.hitToPixel(facing, hit.getLocation(), pos, ws::hasKnappingPixel);
+                if (pixel == null || !ws.hasKnappingPixel(pixel[0], pixel[1]))
+                {
+                    return;
+                }
+                event.setCanceled(true);
+                shape = FlintShardBlock.singlePixelShape(pixel[0], pixel[1], facing,
+                        WorkStationBlock.SURFACE_HEIGHT);
             }
             else
             {

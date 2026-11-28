@@ -65,17 +65,39 @@ public class StoneStationBlockEntity extends BlockEntity
             return false;
         }
         cells |= bit;
+        afterCellEdit();
+        return true;
+    }
+
+    /** Clears one filled cell. Removes the block if the pile becomes empty. */
+    public boolean clear(int cx, int cy, int cz)
+    {
+        int i = StoneStationGrid.index(cx, cy, cz);
+        long bit = 1L << i;
+        if ((cells & bit) == 0)
+        {
+            return false;
+        }
+        cells &= ~bit;
+        afterCellEdit();
+        if (cells == 0L && level != null && !level.isClientSide)
+        {
+            level.removeBlock(worldPosition, false);
+        }
+        return true;
+    }
+
+    private void afterCellEdit()
+    {
         shapeDirty = true;
         setChanged();
         sync();
         if (level != null)
         {
             BlockState state = getBlockState();
-            // Force collision / pathing to pick up the new voxel shape.
             level.getChunkAt(worldPosition).setUnsaved(true);
             level.blockUpdated(worldPosition, state.getBlock());
         }
-        return true;
     }
 
     public VoxelShape shape()

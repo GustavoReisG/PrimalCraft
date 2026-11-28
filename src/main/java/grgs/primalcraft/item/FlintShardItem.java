@@ -2,7 +2,9 @@ package grgs.primalcraft.item;
 
 import grgs.primalcraft.block.ImprovisedWorkStationBlock;
 import grgs.primalcraft.block.ModBlocks;
+import grgs.primalcraft.block.WorkStationBlock;
 import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
+import grgs.primalcraft.block.entity.WorkStationBlockEntity;
 import grgs.primalcraft.knapping.PixelGrid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,17 +16,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Places a knappable flint shard onto an empty Improvised Work Station only.
- * Pixel grid NBT is stored on the IWS (same format as the old flint_shard block entity).
+ * Places a knappable flint plate onto an empty IWS or Work Station.
  */
 public class FlintShardItem extends BlockItem
 {
     public FlintShardItem(Properties properties)
     {
-        super(ModBlocks.FLINT_SHARD.get(), properties);
+        super(ModBlocks.FLINT_PLATE.get(), properties);
     }
 
     @Override
@@ -33,15 +35,17 @@ public class FlintShardItem extends BlockItem
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
         BlockState state = level.getBlockState(clicked);
-        if (!state.is(ModBlocks.IMPROVISED_WORK_STATION.get()))
+        boolean iws = state.is(ModBlocks.IMPROVISED_WORK_STATION.get());
+        boolean ws = state.is(ModBlocks.WORK_STATION.get());
+        if (!iws && !ws)
         {
             return InteractionResult.FAIL;
         }
-        if (!(level.getBlockEntity(clicked) instanceof ImprovisedWorkStationBlockEntity iws))
+        if (!(level.getBlockEntity(clicked) instanceof ImprovisedWorkStationBlockEntity station))
         {
             return InteractionResult.FAIL;
         }
-        if (iws.hasItem() || iws.hasKnapping())
+        if (station.hasItem() || station.hasKnapping() || station.hasMold())
         {
             return InteractionResult.FAIL;
         }
@@ -52,7 +56,10 @@ public class FlintShardItem extends BlockItem
             Direction facing = player != null
                     ? player.getDirection().getOpposite()
                     : Direction.NORTH;
-            level.setBlock(clicked, state.setValue(ImprovisedWorkStationBlock.FACING, facing), 3);
+            if (state.hasProperty(HorizontalDirectionalBlock.FACING))
+            {
+                level.setBlock(clicked, state.setValue(HorizontalDirectionalBlock.FACING, facing), 3);
+            }
             if (level.getBlockEntity(clicked) instanceof ImprovisedWorkStationBlockEntity fresh)
             {
                 CompoundTag beTag = getBlockEntityData(context.getItemInHand());

@@ -1,5 +1,7 @@
 package grgs.primalcraft.block;
 
+import grgs.primalcraft.item.ModItems;
+import grgs.primalcraft.util.ToolTiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -15,11 +17,16 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Ground tiny stone with horizontal facing. Outline matches the rotated Blockbench model.
@@ -448,6 +455,17 @@ public class SmallStoneBlock extends HorizontalDirectionalBlock
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
     {
         return new ItemStack(this);
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder)
+    {
+        ItemStack tool = builder.getParameter(LootContextParams.TOOL);
+        if (tool == null || !ToolTiers.isFlintOrBetterPickaxe(tool))
+        {
+            return Collections.emptyList();
+        }
+        return List.of(new ItemStack(ModItems.SMALL_STONE.get()));
     }
 
     @Override

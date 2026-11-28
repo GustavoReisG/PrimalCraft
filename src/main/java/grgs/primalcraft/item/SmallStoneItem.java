@@ -1,6 +1,8 @@
 package grgs.primalcraft.item;
 
 import grgs.primalcraft.block.ModBlocks;
+import grgs.primalcraft.block.ImprovisedPottersBenchBlock;
+import grgs.primalcraft.block.PrimalOvenBlock;
 import grgs.primalcraft.block.StoneStationBlock;
 import grgs.primalcraft.block.StoneStationGrid;
 import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
@@ -20,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Sneak: place ground {@code small_stone} 3D block.
- * Stand: fill a Stone Pile cell; exact bottom layer becomes Improvised Work Station.
+ * Stand: fill a Stone Pile cell; exact bottom layer becomes Improvised Work Station;
+ * oven / Improvised Potter's Bench patterns convert accordingly.
  */
 public class SmallStoneItem extends BlockItem
 {
@@ -152,11 +155,26 @@ public class SmallStoneItem extends BlockItem
         {
             return;
         }
-        if (!StoneStationGrid.isBottomLayerOnly(pile.getCellsMask()))
+        long mask = pile.getCellsMask();
+        if (StoneStationGrid.isBottomLayerOnly(mask))
         {
+            level.setBlock(pos, ModBlocks.IMPROVISED_WORK_STATION.get().defaultBlockState(), 3);
+            level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.5f, 0.8f);
             return;
         }
-        level.setBlock(pos, ModBlocks.IMPROVISED_WORK_STATION.get().defaultBlockState(), 3);
-        level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.5f, 0.8f);
+        var ovenFacing = StoneStationGrid.matchOvenFacing(mask);
+        if (ovenFacing.isPresent())
+        {
+            level.setBlock(pos, ModBlocks.PRIMAL_OVEN.get().defaultBlockState()
+                    .setValue(PrimalOvenBlock.FACING, ovenFacing.get()), 3);
+            level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.6f, 0.7f);
+            return;
+        }
+        StoneStationGrid.matchPottersBenchFacing(mask).ifPresent(facing ->
+        {
+            level.setBlock(pos, ModBlocks.IMPROVISED_POTTERS_BENCH.get().defaultBlockState()
+                    .setValue(ImprovisedPottersBenchBlock.FACING, facing), 3);
+            level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.6f, 0.75f);
+        });
     }
 }

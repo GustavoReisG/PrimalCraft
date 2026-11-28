@@ -1,68 +1,102 @@
 package grgs.primalcraft.knapping;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Loads {@code data/<namespace>/knapping_patterns/*.json}.
- * Each file: {@code result} item id + {@code pixels} map of A1..P16 → 0|1.
+ * Loads {@code data/<namespace>/knapping_patterns/*.png}.
+ * White (luma ≥ 128) → solid 1, black → empty 0. Runtime form is {@link PixelGrid} / NBT.
+ * <p>
+ * File stem → result item in the same namespace
+ * ({@code flint_pickaxe_head.png} → {@code primalcraft:flint_pickaxe_head}).
+ * {@code flint_plate.png} is also the pristine starting shape on the IWS.
  */
-public final class KnappingPatternReloadListener extends SimpleJsonResourceReloadListener
+public final class KnappingPatternReloadListener extends SimplePreparableReloadListener<List<KnappingPatternReloadListener.Prepared>>
 {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new Gson();
     public static final String FOLDER = "knapping_patterns";
+    public static final String FLINT_PLATE = "flint_plate";
 
-    public KnappingPatternReloadListener()
+    public record Prepared(String id, ResourceLocation itemId, PixelGrid grid)
     {
-        super(GSON, FOLDER);
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resourceManager,
-                         ProfilerFiller profiler)
+    protected List<Prepared> prepare(ResourceManager resourceManager, ProfilerFiller profiler)
     {
-        KnappingPatterns.clear();
-        int loaded = 0;
-        for (Map.Entry<ResourceLocation, JsonElement> entry : files.entrySet())
+        List<Prepared> out = new ArrayList<>();
+        Map<ResourceLocation, Resource> resources = resourceManager.listResources(FOLDER,
+                loc -> loc.getPath().endsWith(".png"));
+        for (Map.Entry<ResourceLocation, Resource> entry : resources.entrySet())
         {
-            ResourceLocation id = entry.getKey();
-            try
+            ResourceLocation fileId = entry.getKey();
+            String path = fileId.getPath();
+            String fileName = path.substring(path.lastIndexOf('/') + 1);
+            if (!fileName.endsWith(".png"))
             {
-                JsonObject root = entry.getValue().getAsJsonObject();
-                if (!root.has("result") || !root.has("pixels"))
-                {
-                    LOGGER.warn("Knapping pattern {} missing result/pixels", id);
-                    continue;
-                }
-                ResourceLocation itemId = new ResourceLocation(root.get("result").getAsString());
-                Item item = ForgeRegistries.ITEMS.getValue(itemId);
-                if (item == null)
-                {
-                    LOGGER.warn("Knapping pattern {} unknown result {}", id, itemId);
-                    continue;
-                }
-                PixelGrid grid = PixelGrid.fromJsonPixels(root.getAsJsonObject("pixels"));
-                KnappingPatterns.register(id.getPath(), grid, new ItemStack(item));
-                loaded++;
+                continue;
+            }
+            String stem = fileName.substring(0, fileName.length() - 4);
+            ResourceLocation itemId = new ResourceLocation(fileId.getNamespace(), stem);
+            try (InputStream in = entry.getValue().open(); NativeImage image = NativeImage.read(in))
+            {
+                out.add(new Prepared(stem, itemId, PixelGrid.fromMaskImage(image)));
             }
             catch (Exception e)
             {
-                LOGGER.error("Failed to load knapping pattern {}", id, e);
+                LOGGER.error("Failed to read knapping pattern {}", fileId, e);
             }
         }
-        LOGGER.info("Loaded {} knapping pattern(s)", loaded);
+        return out;
+    }
+
+    @Override
+    protected void apply(List<Prepared> prepared, ResourceManager resourceManager, ProfilerFiller profiler)
+    {
+        KnappingPatterns.clear();
+        PixelGrid plateShape = null;
+        int loaded = 0;
+        for (Prepared p : prepared)
+        {
+            if (FLINT_PLATE.equals(p.id()))
+            {
+                plateShape = p.grid();
+            }
+            Item item = ForgeRegistries.ITEMS.getValue(p.itemId());
+            if (item == null)
+            {
+                // Mold cavity masks (e.g. flint_hammer_head) — grid only, not a knapping craft.
+                KnappingPatterns.register(p.id(), p.grid(), ItemStack.EMPTY);
+                LOGGER.info("Knapping pattern {} loaded as mold-only (no result item)", p.id());
+                loaded++;
+                continue;
+            }
+            KnappingPatterns.register(p.id(), p.grid(), new ItemStack(item));
+            loaded++;
+        }
+        if (plateShape != null)
+        {
+            FlintShardShapes.setDefault(plateShape);
+            LOGGER.info("Flint plate starting shape loaded from knapping_patterns/flint_plate.png");
+        }
+        else
+        {
+            LOGGER.warn("No knapping_patterns/flint_plate.png; using full-plate fallback for starting shape");
+        }
+        LOGGER.info("Loaded {} knapping pattern(s) from PNG masks", loaded);
     }
 }

@@ -9,7 +9,7 @@ public final class KnappingPatternsBootstrap
     {
     }
 
-    /** No-op kept for call sites; patterns come from {@code data/.../knapping_patterns/}. */
+    /** No-op kept for call sites; patterns come from {@code data/.../knapping_patterns/*.png}. */
     public static void registerAll()
     {
     }
