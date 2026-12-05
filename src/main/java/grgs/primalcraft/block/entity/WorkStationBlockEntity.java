@@ -1,8 +1,10 @@
 package grgs.primalcraft.block.entity;
 
+import grgs.primalcraft.block.IwsCrafting;
 import grgs.primalcraft.block.WorkStationCrafting;
 import grgs.primalcraft.block.WorkStationLogs;
 import grgs.primalcraft.block.WorkStationModelData;
+import grgs.primalcraft.item.ArmorPlating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -79,7 +81,11 @@ public class WorkStationBlockEntity extends ImprovisedWorkStationBlockEntity
     @Override
     public boolean tryPlace(ItemStack stack)
     {
-        if (hasKnapping() || hasMold() || stack.isEmpty() || !WorkStationCrafting.canAdd(items, stack))
+        if (hasKnapping() || hasMold() || stack.isEmpty())
+        {
+            return false;
+        }
+        if (!WorkStationCrafting.canAdd(items, stack) && !IwsCrafting.canAdd(items, stack))
         {
             return false;
         }
@@ -96,7 +102,20 @@ public class WorkStationBlockEntity extends ImprovisedWorkStationBlockEntity
         {
             return false;
         }
+        Optional<ItemStack> plated = ArmorPlating.tryPlate(items);
+        if (plated.isPresent())
+        {
+            items.clear();
+            items.add(plated.get());
+            setChanged();
+            syncWood();
+            return true;
+        }
         Optional<ItemStack> crafted = WorkStationCrafting.tryCraft(items);
+        if (crafted.isEmpty())
+        {
+            crafted = IwsCrafting.tryCraft(items);
+        }
         if (crafted.isEmpty())
         {
             return false;

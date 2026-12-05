@@ -136,13 +136,13 @@ public class ImprovisedWorkStationRenderer implements BlockEntityRenderer<Improv
             }
             else
             {
-                renderFlatItemQuad(model, facing, y, poseStack, buffer, packedLight, packedOverlay);
+                renderFlatItemQuad(stack, model, facing, y, poseStack, buffer, packedLight, packedOverlay);
             }
         }
     }
 
     /** Maps the item sprite onto the full block top, matching pane/shard size. */
-    private static void renderFlatItemQuad(BakedModel model, Direction facing, float y,
+    private static void renderFlatItemQuad(ItemStack stack, BakedModel model, Direction facing, float y,
                                            PoseStack poseStack, MultiBufferSource buffer,
                                            int packedLight, int packedOverlay)
     {
@@ -151,19 +151,27 @@ public class ImprovisedWorkStationRenderer implements BlockEntityRenderer<Improv
         float[] p11 = moldUvToWorld(facing, 16f, 16f);
         float[] p01 = moldUvToWorld(facing, 0f, 16f);
         TextureAtlasSprite sprite = model.getParticleIcon();
+        int color = flatItemTint(stack);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(sprite.atlasLocation()));
         poseStack.pushPose();
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
         fillVert(consumer, pose, normal, p00[0], y, p00[1], sprite.getU0(), sprite.getV0(),
-                packedLight, packedOverlay, 0, 1, 0);
+                color, packedLight, packedOverlay, 0, 1, 0);
         fillVert(consumer, pose, normal, p10[0], y, p10[1], sprite.getU1(), sprite.getV0(),
-                packedLight, packedOverlay, 0, 1, 0);
+                color, packedLight, packedOverlay, 0, 1, 0);
         fillVert(consumer, pose, normal, p11[0], y, p11[1], sprite.getU1(), sprite.getV1(),
-                packedLight, packedOverlay, 0, 1, 0);
+                color, packedLight, packedOverlay, 0, 1, 0);
         fillVert(consumer, pose, normal, p01[0], y, p01[1], sprite.getU0(), sprite.getV1(),
-                packedLight, packedOverlay, 0, 1, 0);
+                color, packedLight, packedOverlay, 0, 1, 0);
         poseStack.popPose();
+    }
+
+    /** ItemColors tint index 0 (leather dye / default brown); white if untinted. */
+    private static int flatItemTint(ItemStack stack)
+    {
+        int rgb = Minecraft.getInstance().getItemColors().getColor(stack, 0);
+        return rgb == -1 ? 0xFFFFFF : rgb;
     }
 
     /**
@@ -301,7 +309,17 @@ public class ImprovisedWorkStationRenderer implements BlockEntityRenderer<Improv
                                  float x, float y, float z, float u, float v,
                                  int light, int overlay, float nx, float ny, float nz)
     {
-        consumer.vertex(pose, x, y, z).color(255, 255, 255, 255).uv(u, v)
+        fillVert(consumer, pose, normal, x, y, z, u, v, 0xFFFFFF, light, overlay, nx, ny, nz);
+    }
+
+    private static void fillVert(VertexConsumer consumer, Matrix4f pose, Matrix3f normal,
+                                 float x, float y, float z, float u, float v, int rgb,
+                                 int light, int overlay, float nx, float ny, float nz)
+    {
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        consumer.vertex(pose, x, y, z).color(r, g, b, 255).uv(u, v)
                 .overlayCoords(overlay).uv2(light).normal(normal, nx, ny, nz).endVertex();
     }
 

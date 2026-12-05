@@ -27,6 +27,7 @@ public final class IwsCrafting
     {
         STICK,
         SMALL_STICK,
+        FLINT,
         PICKAXE_HEAD,
         AXE_HEAD,
         SHOVEL_HEAD,
@@ -53,7 +54,7 @@ public final class IwsCrafting
             return false;
         }
         Item item = stack.getItem();
-        if (item == Items.STICK || item == ModItems.SMALL_STICK.get())
+        if (item == Items.STICK || item == ModItems.SMALL_STICK.get() || item == Items.FLINT)
         {
             return true;
         }
@@ -75,11 +76,14 @@ public final class IwsCrafting
         {
             return Optional.of(new Part(null, PartRole.SMALL_STICK));
         }
-        // IWS only finishes flint / copper chisels; iron+ go on the work station.
-        if (is(item, ModItems.FLINT_CHISEL_HEAD) || is(item, ModItems.COPPER_CHISEL_HEAD))
+        if (item == Items.FLINT)
         {
-            return Optional.of(new Part(is(item, ModItems.COPPER_CHISEL_HEAD) ? Material.COPPER : Material.FLINT,
-                    PartRole.CHISEL_HEAD));
+            return Optional.of(new Part(Material.FLINT, PartRole.FLINT));
+        }
+        // IWS finishes copper chisels from heads; flint chisel is small stick + flint.
+        if (is(item, ModItems.COPPER_CHISEL_HEAD))
+        {
+            return Optional.of(new Part(Material.COPPER, PartRole.CHISEL_HEAD));
         }
         return matchMaterialPart(item);
     }
@@ -232,11 +236,18 @@ public final class IwsCrafting
         EnumSet<PartRole> leftover = EnumSet.copyOf(roles);
         leftover.remove(PartRole.SMALL_STICK);
         leftover.remove(PartRole.CHISEL_HEAD);
+        leftover.remove(PartRole.FLINT);
         if (!leftover.isEmpty())
         {
             return false;
         }
-        return roles.contains(PartRole.SMALL_STICK) || roles.contains(PartRole.CHISEL_HEAD);
+        if (roles.contains(PartRole.CHISEL_HEAD) && roles.contains(PartRole.FLINT))
+        {
+            return false;
+        }
+        return roles.contains(PartRole.SMALL_STICK)
+                || roles.contains(PartRole.CHISEL_HEAD)
+                || roles.contains(PartRole.FLINT);
     }
 
     private static boolean isHammerPartial(EnumSet<PartRole> roles)
@@ -308,6 +319,10 @@ public final class IwsCrafting
             roles.add(p.role());
         }
 
+        if (parts.size() == 2 && roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.FLINT))
+        {
+            return Optional.of(new ItemStack(ModItems.FLINT_CHISEL.get()));
+        }
         if (parts.size() == 2 && roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.CHISEL_HEAD))
         {
             for (ItemStack stack : stacks)
@@ -389,7 +404,7 @@ public final class IwsCrafting
         return roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.BLADE);
     }
 
-    /** Chisel = small stick + chisel head (finished with a small stone). */
+    /** Chisel = small stick + flint, or small stick + metal chisel head (finished with a small stone). */
     public static boolean isChiselAssembly(List<ItemStack> stacks)
     {
         if (stacks.size() != 2)
@@ -406,7 +421,8 @@ public final class IwsCrafting
             }
             roles.add(p.get().role());
         }
-        return roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.CHISEL_HEAD);
+        return roles.contains(PartRole.SMALL_STICK)
+                && (roles.contains(PartRole.FLINT) || roles.contains(PartRole.CHISEL_HEAD));
     }
 
     /** Copper/gold hammer = stick + hammer head (finished with fiber / string). */

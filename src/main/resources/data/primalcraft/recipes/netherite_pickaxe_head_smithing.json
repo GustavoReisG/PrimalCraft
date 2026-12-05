@@ -4,10 +4,10 @@
     "item": "minecraft:netherite_ingot"
   },
   "base": {
-    "item": "primalcraft:diamond_hammer"
+    "item": "primalcraft:diamond_pickaxe_head"
   },
   "result": {
-    "item": "primalcraft:netherite_hammer"
+    "item": "primalcraft:netherite_pickaxe_head"
   },
   "template": {
     "item": "minecraft:netherite_upgrade_smithing_template"

@@ -124,8 +124,6 @@ public final class ModItems
     // Materials — plate placed on IWS for amethyst+ chisel carving
     public static final RegistryObject<Item> OBSIDIAN_SHARD = ITEMS.register("obsidian_shard",
             () -> new ObsidianShardItem(new Item.Properties()));
-    public static final RegistryObject<Item> SANDPAP = ITEMS.register("sandpaper",
-            () -> new Item(new Item.Properties().durability(64)));
 
     // Flint tools (armor: leather)
     public static final RegistryObject<Item> FLINT_SWORD = ITEMS.register("flint_sword",
@@ -265,7 +263,6 @@ public final class ModItems
     public static final RegistryObject<Item> FLINT_BLADE = part("flint_blade");
     public static final RegistryObject<Item> FLINT_LONGBLADE = part("flint_longblade");
     public static final RegistryObject<Item> FLINT_SWORD_SUPPORT = part("flint_sword_support");
-    public static final RegistryObject<Item> FLINT_CHISEL_HEAD = part("flint_chisel_head");
     public static final RegistryObject<Item> FLINT_ARMOR_PLATE = part("flint_armor_plate");
 
     public static final RegistryObject<Item> OBSIDIAN_PICKAXE_HEAD = part("obsidian_pickaxe_head");

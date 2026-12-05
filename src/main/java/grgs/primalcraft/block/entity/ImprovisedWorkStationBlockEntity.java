@@ -399,8 +399,14 @@ public class ImprovisedWorkStationBlockEntity extends BlockEntity
         return true;
     }
 
-    /** Strike flint → start knapping plate; strike stick → small stick. */
+    /** Strike flint → start knapping plate; strike stick → small stick (stone or hammer). */
     public boolean tryWorkSurfaceWithStone()
+    {
+        return tryWorkSurface();
+    }
+
+    /** Strike flint → knapping plate; strike stick → small stick. */
+    public boolean tryWorkSurface()
     {
         if (hasKnapping() || hasMold() || items.size() != 1)
         {

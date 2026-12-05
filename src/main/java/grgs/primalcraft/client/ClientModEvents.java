@@ -8,10 +8,12 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -29,6 +31,16 @@ public final class ClientModEvents
     {
         event.registerReloadListener(ClayMoldColors.listener());
         event.registerReloadListener(ObsidianPlateColors.listener());
+    }
+
+    @SubscribeEvent
+    public static void registerItemDecorations(RegisterItemDecorationsEvent event)
+    {
+        ArmorPlatingBarDecorator bar = new ArmorPlatingBarDecorator();
+        event.register(Items.LEATHER_HELMET, bar);
+        event.register(Items.LEATHER_CHESTPLATE, bar);
+        event.register(Items.LEATHER_LEGGINGS, bar);
+        event.register(Items.LEATHER_BOOTS, bar);
     }
 
     @SubscribeEvent

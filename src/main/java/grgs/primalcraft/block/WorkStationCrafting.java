@@ -1,5 +1,6 @@
 package grgs.primalcraft.block;
 
+import grgs.primalcraft.item.ArmorPlating;
 import grgs.primalcraft.item.ChiselCrafting;
 import grgs.primalcraft.item.HammerItem;
 import grgs.primalcraft.item.ModItems;
@@ -14,8 +15,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Work Station assembly for flint → diamond tools (incl. copper).
- * Finished by striking with a hammer of sufficient tier. Netherite is smithing-only.
+ * Work Station assembly for flint → netherite tools (incl. copper).
+ * Finished by striking with a hammer of sufficient tier.
+ * Netherite parts come from smithing (diamond part + netherite ingot), then assemble here.
  */
 public final class WorkStationCrafting
 {
@@ -23,10 +25,12 @@ public final class WorkStationCrafting
     {
         FLINT(HammerTier.COPPER),
         COPPER(HammerTier.COPPER),
+        GOLD(HammerTier.COPPER),
         IRON(HammerTier.COPPER),
         AMETHYST(HammerTier.IRON),
         OBSIDIAN(HammerTier.AMETHYST),
-        DIAMOND(HammerTier.OBSIDIAN);
+        DIAMOND(HammerTier.OBSIDIAN),
+        NETHERITE(HammerTier.DIAMOND);
 
         private final HammerTier minHammer;
 
@@ -61,6 +65,7 @@ public final class WorkStationCrafting
     {
         STICK,
         SMALL_STICK,
+        FLINT,
         PICKAXE_HEAD,
         AXE_HEAD,
         SHOVEL_HEAD,
@@ -82,7 +87,23 @@ public final class WorkStationCrafting
 
     public static boolean isPlaceable(ItemStack stack)
     {
-        return !stack.isEmpty() && identify(stack).isPresent();
+        if (stack.isEmpty())
+        {
+            return false;
+        }
+        if (ArmorPlating.isLeatherArmor(stack) || ArmorPlating.isArmorPlate(stack))
+        {
+            return true;
+        }
+        if (IwsCrafting.isPlaceable(stack))
+        {
+            return true;
+        }
+        if (stack.is(Items.FLINT) || stack.is(Items.STICK) || stack.is(ModItems.SMALL_STICK.get()))
+        {
+            return true;
+        }
+        return identify(stack).isPresent();
     }
 
     public static Optional<Part> identify(ItemStack stack)
@@ -100,6 +121,10 @@ public final class WorkStationCrafting
         {
             return Optional.of(new Part(null, PartRole.SMALL_STICK));
         }
+        if (item == Items.FLINT)
+        {
+            return Optional.of(new Part(Material.FLINT, PartRole.FLINT));
+        }
         return matchMaterialPart(item);
     }
 
@@ -112,7 +137,6 @@ public final class WorkStationCrafting
         if (is(item, ModItems.FLINT_BLADE)) return Optional.of(new Part(Material.FLINT, PartRole.BLADE));
         if (is(item, ModItems.FLINT_LONGBLADE)) return Optional.of(new Part(Material.FLINT, PartRole.LONGBLADE));
         if (is(item, ModItems.FLINT_SWORD_SUPPORT)) return Optional.of(new Part(Material.FLINT, PartRole.SWORD_SUPPORT));
-        if (is(item, ModItems.FLINT_CHISEL_HEAD)) return Optional.of(new Part(Material.FLINT, PartRole.CHISEL_HEAD));
 
         if (is(item, ModItems.COPPER_PICKAXE_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.PICKAXE_HEAD));
         if (is(item, ModItems.COPPER_AXE_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.AXE_HEAD));
@@ -123,6 +147,7 @@ public final class WorkStationCrafting
         if (is(item, ModItems.COPPER_SWORD_SUPPORT)) return Optional.of(new Part(Material.COPPER, PartRole.SWORD_SUPPORT));
         if (is(item, ModItems.COPPER_CHISEL_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.CHISEL_HEAD));
         if (is(item, ModItems.COPPER_HAMMER_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.HAMMER_HEAD));
+        if (is(item, ModItems.GOLDEN_HAMMER_HEAD)) return Optional.of(new Part(Material.GOLD, PartRole.HAMMER_HEAD));
 
         if (is(item, ModItems.IRON_PICKAXE_HEAD)) return Optional.of(new Part(Material.IRON, PartRole.PICKAXE_HEAD));
         if (is(item, ModItems.IRON_AXE_HEAD)) return Optional.of(new Part(Material.IRON, PartRole.AXE_HEAD));
@@ -164,6 +189,16 @@ public final class WorkStationCrafting
         if (is(item, ModItems.DIAMOND_CHISEL_HEAD)) return Optional.of(new Part(Material.DIAMOND, PartRole.CHISEL_HEAD));
         if (is(item, ModItems.DIAMOND_HAMMER_HEAD)) return Optional.of(new Part(Material.DIAMOND, PartRole.HAMMER_HEAD));
 
+        if (is(item, ModItems.NETHERITE_PICKAXE_HEAD)) return Optional.of(new Part(Material.NETHERITE, PartRole.PICKAXE_HEAD));
+        if (is(item, ModItems.NETHERITE_AXE_HEAD)) return Optional.of(new Part(Material.NETHERITE, PartRole.AXE_HEAD));
+        if (is(item, ModItems.NETHERITE_SHOVEL_HEAD)) return Optional.of(new Part(Material.NETHERITE, PartRole.SHOVEL_HEAD));
+        if (is(item, ModItems.NETHERITE_HOE_HEAD)) return Optional.of(new Part(Material.NETHERITE, PartRole.HOE_HEAD));
+        if (is(item, ModItems.NETHERITE_BLADE)) return Optional.of(new Part(Material.NETHERITE, PartRole.BLADE));
+        if (is(item, ModItems.NETHERITE_LONGBLADE)) return Optional.of(new Part(Material.NETHERITE, PartRole.LONGBLADE));
+        if (is(item, ModItems.NETHERITE_SWORD_SUPPORT)) return Optional.of(new Part(Material.NETHERITE, PartRole.SWORD_SUPPORT));
+        if (is(item, ModItems.NETHERITE_CHISEL_HEAD)) return Optional.of(new Part(Material.NETHERITE, PartRole.CHISEL_HEAD));
+        if (is(item, ModItems.NETHERITE_HAMMER_HEAD)) return Optional.of(new Part(Material.NETHERITE, PartRole.HAMMER_HEAD));
+
         return Optional.empty();
     }
 
@@ -177,6 +212,22 @@ public final class WorkStationCrafting
         if (!isPlaceable(incoming))
         {
             return false;
+        }
+        if (ArmorPlating.canAdd(current, incoming))
+        {
+            return true;
+        }
+        // Do not mix armor plating with tool-part assembly.
+        if (ArmorPlating.isArmorAssembly(current)
+                || ArmorPlating.isLeatherArmor(incoming)
+                || ArmorPlating.isArmorPlate(incoming))
+        {
+            return false;
+        }
+        // All Improvised Work Station assemblies are also valid here.
+        if (IwsCrafting.canAdd(current, incoming))
+        {
+            return true;
         }
         if (current.isEmpty())
         {
@@ -289,8 +340,18 @@ public final class WorkStationCrafting
         EnumSet<PartRole> leftover = EnumSet.copyOf(roles);
         leftover.remove(PartRole.SMALL_STICK);
         leftover.remove(PartRole.CHISEL_HEAD);
-        return leftover.isEmpty()
-                && (roles.contains(PartRole.SMALL_STICK) || roles.contains(PartRole.CHISEL_HEAD));
+        leftover.remove(PartRole.FLINT);
+        if (!leftover.isEmpty())
+        {
+            return false;
+        }
+        if (roles.contains(PartRole.CHISEL_HEAD) && roles.contains(PartRole.FLINT))
+        {
+            return false;
+        }
+        return roles.contains(PartRole.SMALL_STICK)
+                || roles.contains(PartRole.CHISEL_HEAD)
+                || roles.contains(PartRole.FLINT);
     }
 
     private static boolean isHammerPartial(EnumSet<PartRole> roles)
@@ -326,6 +387,7 @@ public final class WorkStationCrafting
                 || item == ModItems.COPPER_SHOVEL.get() || item == ModItems.COPPER_HOE.get()
                 || item == ModItems.COPPER_SWORD.get() || item == ModItems.COPPER_KNIFE.get()
                 || item == ModItems.COPPER_CHISEL.get() || item == ModItems.COPPER_HAMMER.get()
+                || item == ModItems.GOLDEN_HAMMER.get()
                 || item == Items.IRON_PICKAXE || item == Items.IRON_AXE || item == Items.IRON_SHOVEL
                 || item == Items.IRON_HOE || item == Items.IRON_SWORD
                 || item == ModItems.IRON_KNIFE.get() || item == ModItems.IRON_CHISEL.get()
@@ -341,7 +403,11 @@ public final class WorkStationCrafting
                 || item == Items.DIAMOND_PICKAXE || item == Items.DIAMOND_AXE || item == Items.DIAMOND_SHOVEL
                 || item == Items.DIAMOND_HOE || item == Items.DIAMOND_SWORD
                 || item == ModItems.DIAMOND_KNIFE.get() || item == ModItems.DIAMOND_CHISEL.get()
-                || item == ModItems.DIAMOND_HAMMER.get();
+                || item == ModItems.DIAMOND_HAMMER.get()
+                || item == Items.NETHERITE_PICKAXE || item == Items.NETHERITE_AXE || item == Items.NETHERITE_SHOVEL
+                || item == Items.NETHERITE_HOE || item == Items.NETHERITE_SWORD
+                || item == ModItems.NETHERITE_KNIFE.get() || item == ModItems.NETHERITE_CHISEL.get()
+                || item == ModItems.NETHERITE_HAMMER.get();
     }
 
     public static Optional<ItemStack> tryCraft(List<ItemStack> stacks)
@@ -369,6 +435,10 @@ public final class WorkStationCrafting
             return Optional.empty();
         }
 
+        if (parts.size() == 2 && roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.FLINT))
+        {
+            return Optional.of(new ItemStack(ModItems.FLINT_CHISEL.get()));
+        }
         if (parts.size() == 2 && roles.contains(PartRole.SMALL_STICK) && roles.contains(PartRole.CHISEL_HEAD))
         {
             for (ItemStack stack : stacks)
@@ -448,6 +518,7 @@ public final class WorkStationCrafting
         }
         Item item = stack.getItem();
         if (item == ModItems.COPPER_HAMMER.get()) return Optional.of(HammerTier.COPPER);
+        if (item == ModItems.GOLDEN_HAMMER.get()) return Optional.of(HammerTier.COPPER);
         if (item == ModItems.IRON_HAMMER.get()) return Optional.of(HammerTier.IRON);
         if (item == ModItems.AMETHYST_HAMMER.get()) return Optional.of(HammerTier.AMETHYST);
         if (item == ModItems.OBSIDIAN_HAMMER.get()) return Optional.of(HammerTier.OBSIDIAN);
@@ -458,9 +529,31 @@ public final class WorkStationCrafting
 
     public static boolean canFinishWithHammer(List<ItemStack> assembly, ItemStack hammer)
     {
+        if (ArmorPlating.canFinishWithHammer(assembly, hammer))
+        {
+            return true;
+        }
         Optional<HammerTier> required = requiredHammer(assembly);
         Optional<HammerTier> held = hammerTierOf(hammer);
-        return required.isPresent() && held.isPresent() && held.get().meets(required.get());
+        if (required.isPresent() && held.isPresent() && held.get().meets(required.get()))
+        {
+            return true;
+        }
+        // IWS-tier crafts (flint/copper) can also be finished with any hammer on the WS.
+        return held.isPresent() && IwsCrafting.tryCraft(assembly).isPresent();
+    }
+
+    /** Stone finishes the same knife/chisel crafts as on the Improvised Work Station. */
+    public static boolean canFinishWithStone(List<ItemStack> assembly, ItemStack stone)
+    {
+        return !stone.isEmpty()
+                && stone.is(ModItems.SMALL_STONE.get())
+                && IwsCrafting.isValidBinder(assembly, stone);
+    }
+
+    public static boolean canFinishWithCord(List<ItemStack> assembly, ItemStack cord)
+    {
+        return IwsCrafting.isCordBinder(cord) && IwsCrafting.isValidBinder(assembly, cord);
     }
 
     private static Item hammerTool(Material mat)
@@ -468,10 +561,12 @@ public final class WorkStationCrafting
         return switch (mat)
         {
             case COPPER -> ModItems.COPPER_HAMMER.get();
+            case GOLD -> ModItems.GOLDEN_HAMMER.get();
             case IRON -> ModItems.IRON_HAMMER.get();
             case AMETHYST -> ModItems.AMETHYST_HAMMER.get();
             case OBSIDIAN -> ModItems.OBSIDIAN_HAMMER.get();
             case DIAMOND -> ModItems.DIAMOND_HAMMER.get();
+            case NETHERITE -> ModItems.NETHERITE_HAMMER.get();
             case FLINT -> Items.AIR;
         };
     }
@@ -483,56 +578,62 @@ public final class WorkStationCrafting
             case PICKAXE_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_PICKAXE.get();
-                case COPPER -> ModItems.COPPER_PICKAXE.get();
+                case COPPER, GOLD -> ModItems.COPPER_PICKAXE.get();
                 case IRON -> Items.IRON_PICKAXE;
                 case AMETHYST -> ModItems.AMETHYST_PICKAXE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_PICKAXE.get();
                 case DIAMOND -> Items.DIAMOND_PICKAXE;
+                case NETHERITE -> Items.NETHERITE_PICKAXE;
             };
             case AXE_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_AXE.get();
-                case COPPER -> ModItems.COPPER_AXE.get();
+                case COPPER, GOLD -> ModItems.COPPER_AXE.get();
                 case IRON -> Items.IRON_AXE;
                 case AMETHYST -> ModItems.AMETHYST_AXE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_AXE.get();
                 case DIAMOND -> Items.DIAMOND_AXE;
+                case NETHERITE -> Items.NETHERITE_AXE;
             };
             case SHOVEL_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_SHOVEL.get();
-                case COPPER -> ModItems.COPPER_SHOVEL.get();
+                case COPPER, GOLD -> ModItems.COPPER_SHOVEL.get();
                 case IRON -> Items.IRON_SHOVEL;
                 case AMETHYST -> ModItems.AMETHYST_SHOVEL.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_SHOVEL.get();
                 case DIAMOND -> Items.DIAMOND_SHOVEL;
+                case NETHERITE -> Items.NETHERITE_SHOVEL;
             };
             case HOE_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_HOE.get();
-                case COPPER -> ModItems.COPPER_HOE.get();
+                case COPPER, GOLD -> ModItems.COPPER_HOE.get();
                 case IRON -> Items.IRON_HOE;
                 case AMETHYST -> ModItems.AMETHYST_HOE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_HOE.get();
                 case DIAMOND -> Items.DIAMOND_HOE;
+                case NETHERITE -> Items.NETHERITE_HOE;
             };
             case BLADE -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_KNIFE.get();
-                case COPPER -> ModItems.COPPER_KNIFE.get();
+                case COPPER, GOLD -> ModItems.COPPER_KNIFE.get();
                 case IRON -> ModItems.IRON_KNIFE.get();
                 case AMETHYST -> ModItems.AMETHYST_KNIFE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_KNIFE.get();
                 case DIAMOND -> ModItems.DIAMOND_KNIFE.get();
+                case NETHERITE -> ModItems.NETHERITE_KNIFE.get();
             };
             case LONGBLADE, SWORD_SUPPORT -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_SWORD.get();
-                case COPPER -> ModItems.COPPER_SWORD.get();
+                case COPPER, GOLD -> ModItems.COPPER_SWORD.get();
                 case IRON -> Items.IRON_SWORD;
                 case AMETHYST -> ModItems.AMETHYST_SWORD.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_SWORD.get();
                 case DIAMOND -> Items.DIAMOND_SWORD;
+                case NETHERITE -> Items.NETHERITE_SWORD;
             };
             case HAMMER_HEAD -> hammerTool(mat);
             default -> Items.AIR;

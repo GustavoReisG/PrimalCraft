@@ -6,6 +6,7 @@ import grgs.primalcraft.block.entity.ModBlockEntities;
 import grgs.primalcraft.item.CarveGuide;
 import grgs.primalcraft.item.ClayMoldItem;
 import grgs.primalcraft.item.CrucibleTongsItem;
+import grgs.primalcraft.item.HammerItem;
 import grgs.primalcraft.item.ModItems;
 import grgs.primalcraft.pottery.MoldCasting;
 import grgs.primalcraft.util.ToolTiers;
@@ -231,14 +232,11 @@ public class ImprovisedWorkStationBlock extends HorizontalDirectionalBlock imple
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
 
-            // Flint: stick+stone freehand or any chisel. Obsidian: amethyst+ chisel only.
+            // Knapping requires a chisel (obsidian: amethyst+ tier).
             boolean obsidianPlate = station.getKnappingMaterial()
                     == grgs.primalcraft.knapping.KnappingMaterial.OBSIDIAN;
-            boolean stickAndStone = !obsidianPlate
-                    && held.is(ModItems.SMALL_STICK.get())
-                    && player.getOffhandItem().is(ModItems.SMALL_STONE.get());
             boolean chisel = CarveGuide.isChisel(held);
-            if (!stickAndStone && !chisel)
+            if (!chisel)
             {
                 return InteractionResult.PASS;
             }
@@ -246,13 +244,10 @@ public class ImprovisedWorkStationBlock extends HorizontalDirectionalBlock imple
             {
                 return InteractionResult.FAIL;
             }
-            if (chisel)
+            var guide = CarveGuide.getSelected(held, CarveGuide.Kind.FLINT);
+            if (guide.isEmpty())
             {
-                var guide = CarveGuide.getSelected(held, CarveGuide.Kind.FLINT);
-                if (guide.isEmpty())
-                {
-                    return InteractionResult.FAIL;
-                }
+                return InteractionResult.FAIL;
             }
 
             Direction facing = state.getValue(FACING);
@@ -265,7 +260,7 @@ public class ImprovisedWorkStationBlock extends HorizontalDirectionalBlock imple
             {
                 return InteractionResult.PASS;
             }
-            if (chisel && CarveGuide.isFlintPixelProtected(held, pixel[0], pixel[1]))
+            if (CarveGuide.isFlintPixelProtected(held, pixel[0], pixel[1]))
             {
                 return InteractionResult.FAIL;
             }
@@ -273,7 +268,7 @@ public class ImprovisedWorkStationBlock extends HorizontalDirectionalBlock imple
             if (!level.isClientSide && station.fractureKnappingPixel(pixel[0], pixel[1]))
             {
                 level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7f, 1.25f);
-                if (chisel && !player.getAbilities().instabuild)
+                if (!player.getAbilities().instabuild)
                 {
                     held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
                 }
@@ -359,6 +354,38 @@ public class ImprovisedWorkStationBlock extends HorizontalDirectionalBlock imple
                         held.shrink(1);
                     }
                     level.playSound(null, pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.0f, 0.9f);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        // Hammer: same surface work as stone + finish any valid IWS craft.
+        if (held.getItem() instanceof HammerItem)
+        {
+            if (!station.hasItem())
+            {
+                return InteractionResult.FAIL;
+            }
+            if (station.getItems().size() == 1
+                    && (station.getItem().is(Items.FLINT) || station.getItem().is(Items.STICK)))
+            {
+                if (!level.isClientSide && station.tryWorkSurface())
+                {
+                    held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                    level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.45f, 1.4f);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (IwsCrafting.tryCraft(station.getItems()).isEmpty())
+            {
+                return InteractionResult.FAIL;
+            }
+            if (!level.isClientSide)
+            {
+                if (station.tryCompleteCraft())
+                {
+                    held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                    level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.55f, 1.35f);
                 }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

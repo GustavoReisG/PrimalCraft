@@ -2,11 +2,14 @@ package grgs.primalcraft;
 
 import grgs.primalcraft.block.ClayBlock;
 import grgs.primalcraft.block.ImprovisedWorkStationBlock;
+import grgs.primalcraft.block.IwsCrafting;
 import grgs.primalcraft.block.JarPickup;
 import grgs.primalcraft.block.ModBlocks;
 import grgs.primalcraft.block.SmelterBlock;
 import grgs.primalcraft.block.StoneStationBlock;
 import grgs.primalcraft.block.StoneStationGrid;
+import grgs.primalcraft.block.WorkStationBlock;
+import grgs.primalcraft.block.WorkStationCrafting;
 import grgs.primalcraft.block.entity.ClayBlockEntity;
 import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
 import grgs.primalcraft.block.entity.PrimalOvenBlockEntity;
@@ -602,7 +605,8 @@ public final class ModEvents
     }
 
     /**
-     * Vanilla flint / stick place only on an empty Improvised Work Station.
+     * Vanilla flint / stick place on empty IWS or Work Station.
+     * If the station already has parts that can accept the item, fall through to block use.
      */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event)
@@ -622,19 +626,30 @@ public final class ModEvents
         Level level = event.getLevel();
         BlockPos clicked = event.getPos();
         BlockState state = level.getBlockState(clicked);
-        if (!state.is(ModBlocks.IMPROVISED_WORK_STATION.get()))
+        boolean iws = state.is(ModBlocks.IMPROVISED_WORK_STATION.get());
+        boolean ws = state.is(ModBlocks.WORK_STATION.get());
+        if (!iws && !ws)
         {
             return;
         }
-        if (!(level.getBlockEntity(clicked) instanceof ImprovisedWorkStationBlockEntity iws))
+        if (!(level.getBlockEntity(clicked) instanceof ImprovisedWorkStationBlockEntity station))
         {
             return;
         }
-        if (iws.hasItem() || iws.hasKnapping())
+        if (station.hasKnapping() || station.hasMold())
         {
-            if (stack.is(Items.STICK) && iws.hasItem() && !iws.hasKnapping())
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            return;
+        }
+        if (station.hasItem())
+        {
+            boolean canAdd = iws
+                    ? IwsCrafting.canAdd(station.getItems(), stack)
+                    : WorkStationCrafting.canAdd(station.getItems(), stack);
+            if (canAdd)
             {
-                return;
+                return; // let block.use place via tryPlace
             }
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
@@ -644,7 +659,14 @@ public final class ModEvents
         if (!level.isClientSide)
         {
             Direction facing = player.getDirection().getOpposite();
-            level.setBlock(clicked, state.setValue(ImprovisedWorkStationBlock.FACING, facing), 3);
+            if (iws)
+            {
+                level.setBlock(clicked, state.setValue(ImprovisedWorkStationBlock.FACING, facing), 3);
+            }
+            else
+            {
+                level.setBlock(clicked, state.setValue(WorkStationBlock.FACING, facing), 3);
+            }
             if (level.getBlockEntity(clicked) instanceof ImprovisedWorkStationBlockEntity fresh)
             {
                 fresh.tryPlaceSurface(stack);

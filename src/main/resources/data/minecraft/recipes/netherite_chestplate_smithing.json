@@ -1,15 +1,23 @@
 {
-  "type": "minecraft:smithing_transform",
-  "addition": {
-    "item": "minecraft:netherite_ingot"
-  },
-  "base": {
-    "item": "minecraft:diamond_chestplate"
-  },
-  "result": {
-    "item": "minecraft:netherite_chestplate"
-  },
-  "template": {
-    "item": "minecraft:netherite_upgrade_smithing_template"
-  }
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:false"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "minecraft:barrier"
+          }
+        ],
+        "result": {
+          "item": "minecraft:barrier"
+        }
+      }
+    }
+  ]
 }

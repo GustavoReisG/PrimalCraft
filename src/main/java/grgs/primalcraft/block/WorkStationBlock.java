@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -217,8 +218,78 @@ public class WorkStationBlock extends HorizontalDirectionalBlock implements Enti
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
+        // Small stone: flint→plate / stick→small stick / finish knives & chisels (same as IWS).
+        if (held.is(ModItems.SMALL_STONE.get()))
+        {
+            if (!station.hasItem())
+            {
+                return InteractionResult.PASS;
+            }
+            if (station.getItems().size() == 1
+                    && (station.getItem().is(Items.FLINT) || station.getItem().is(Items.STICK)))
+            {
+                if (!level.isClientSide && station.tryWorkSurfaceWithStone())
+                {
+                    level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.8f, 1.1f);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (!WorkStationCrafting.canFinishWithStone(station.getItems(), held))
+            {
+                return InteractionResult.FAIL;
+            }
+            if (!level.isClientSide)
+            {
+                if (station.tryCompleteCraft())
+                {
+                    if (!player.getAbilities().instabuild)
+                    {
+                        held.shrink(1);
+                    }
+                    level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.8f, 1.05f);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        // Fiber / string finishes the same early tools as on the IWS.
+        if (IwsCrafting.isCordBinder(held))
+        {
+            if (!WorkStationCrafting.canFinishWithCord(station.getItems(), held))
+            {
+                return InteractionResult.FAIL;
+            }
+            if (!level.isClientSide)
+            {
+                if (station.tryCompleteCraft())
+                {
+                    if (!player.getAbilities().instabuild)
+                    {
+                        held.shrink(1);
+                    }
+                    level.playSound(null, pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.0f, 0.9f);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         if (held.getItem() instanceof HammerItem)
         {
+            if (!station.hasItem())
+            {
+                return InteractionResult.FAIL;
+            }
+            // Same surface work as small stone: flint→plate, stick→small stick.
+            if (station.getItems().size() == 1
+                    && (station.getItem().is(Items.FLINT) || station.getItem().is(Items.STICK)))
+            {
+                if (!level.isClientSide && station.tryWorkSurface())
+                {
+                    held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                    level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.45f, 1.4f);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (!WorkStationCrafting.canFinishWithHammer(station.getItems(), held))
             {
                 return InteractionResult.FAIL;
@@ -346,12 +417,9 @@ public class WorkStationBlock extends HorizontalDirectionalBlock implements Enti
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
+        // Knapping requires a chisel (obsidian: amethyst+ tier).
         boolean obsidianPlate = station.getKnappingMaterial() == KnappingMaterial.OBSIDIAN;
-        boolean stickAndStone = !obsidianPlate
-                && held.is(ModItems.SMALL_STICK.get())
-                && player.getOffhandItem().is(ModItems.SMALL_STONE.get());
-        boolean chisel = CarveGuide.isChisel(held);
-        if (!stickAndStone && !chisel)
+        if (!CarveGuide.isChisel(held))
         {
             return InteractionResult.PASS;
         }
@@ -359,13 +427,10 @@ public class WorkStationBlock extends HorizontalDirectionalBlock implements Enti
         {
             return InteractionResult.FAIL;
         }
-        if (chisel)
+        var guide = CarveGuide.getSelected(held, CarveGuide.Kind.FLINT);
+        if (guide.isEmpty())
         {
-            var guide = CarveGuide.getSelected(held, CarveGuide.Kind.FLINT);
-            if (guide.isEmpty())
-            {
-                return InteractionResult.FAIL;
-            }
+            return InteractionResult.FAIL;
         }
 
         Direction facing = state.getValue(FACING);
@@ -374,7 +439,7 @@ public class WorkStationBlock extends HorizontalDirectionalBlock implements Enti
         {
             return InteractionResult.PASS;
         }
-        if (chisel && CarveGuide.isFlintPixelProtected(held, pixel[0], pixel[1]))
+        if (CarveGuide.isFlintPixelProtected(held, pixel[0], pixel[1]))
         {
             return InteractionResult.FAIL;
         }
@@ -382,7 +447,7 @@ public class WorkStationBlock extends HorizontalDirectionalBlock implements Enti
         if (!level.isClientSide && station.fractureKnappingPixel(pixel[0], pixel[1]))
         {
             level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.7f, 1.25f);
-            if (chisel && !player.getAbilities().instabuild)
+            if (!player.getAbilities().instabuild)
             {
                 held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
             }

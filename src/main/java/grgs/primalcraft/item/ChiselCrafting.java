@@ -19,7 +19,6 @@ public final class ChiselCrafting
     public static void bootstrap()
     {
         HEAD_TO_CHISEL.clear();
-        put(ModItems.FLINT_CHISEL_HEAD.get(), ModItems.FLINT_CHISEL.get());
         put(ModItems.COPPER_CHISEL_HEAD.get(), ModItems.COPPER_CHISEL.get());
         put(ModItems.IRON_CHISEL_HEAD.get(), ModItems.IRON_CHISEL.get());
         put(ModItems.GOLDEN_CHISEL_HEAD.get(), ModItems.GOLDEN_CHISEL.get());
