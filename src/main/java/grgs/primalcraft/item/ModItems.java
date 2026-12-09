@@ -4,6 +4,9 @@ import grgs.primalcraft.PrimalCraft;
 import grgs.primalcraft.block.ModBlocks;
 import grgs.primalcraft.pottery.ClayJarSize;
 import grgs.primalcraft.pottery.ClayMoldType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
@@ -11,6 +14,7 @@ import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.material.Fluids;
@@ -18,6 +22,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.List;
 
 public final class ModItems
 {
@@ -30,6 +36,42 @@ public final class ModItems
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> NATURAL_FIBER = ITEMS.register("natural_fiber",
             () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> SURVIVAL_GUIDE = ITEMS.register("survival_guide",
+            () -> new SurvivalGuideItem(new Item.Properties()));
+
+    /** Wooden round buckler — lighter craft (1 iron + 4 planks). Vanilla shield stays the large wood one. */
+    public static final RegistryObject<Item> SMALL_SHIELD = shield("small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.WOOD, false);
+
+    public static final RegistryObject<Item> COPPER_SHIELD = shield("copper_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.COPPER, false);
+    public static final RegistryObject<Item> COPPER_SMALL_SHIELD = shield("copper_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.COPPER, false);
+    public static final RegistryObject<Item> IRON_SHIELD = shield("iron_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.IRON, false);
+    public static final RegistryObject<Item> IRON_SMALL_SHIELD = shield("iron_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.IRON, false);
+    public static final RegistryObject<Item> GOLDEN_SHIELD = shield("golden_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.GOLD, false);
+    public static final RegistryObject<Item> GOLDEN_SMALL_SHIELD = shield("golden_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.GOLD, false);
+    public static final RegistryObject<Item> AMETHYST_SHIELD = shield("amethyst_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.AMETHYST, false);
+    public static final RegistryObject<Item> AMETHYST_SMALL_SHIELD = shield("amethyst_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.AMETHYST, false);
+    public static final RegistryObject<Item> OBSIDIAN_SHIELD = shield("obsidian_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.OBSIDIAN, false);
+    public static final RegistryObject<Item> OBSIDIAN_SMALL_SHIELD = shield("obsidian_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.OBSIDIAN, false);
+    public static final RegistryObject<Item> DIAMOND_SHIELD = shield("diamond_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.DIAMOND, false);
+    public static final RegistryObject<Item> DIAMOND_SMALL_SHIELD = shield("diamond_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.DIAMOND, false);
+    public static final RegistryObject<Item> NETHERITE_SHIELD = shield("netherite_shield",
+            ModShieldItem.Form.LARGE, ShieldTier.NETHERITE, true);
+    public static final RegistryObject<Item> NETHERITE_SMALL_SHIELD = shield("netherite_small_shield",
+            ModShieldItem.Form.SMALL, ShieldTier.NETHERITE, true);
+
     /** Crushed sand; mix with water (craft or drop in fluid) → clay ball. */
     public static final RegistryObject<Item> FINE_DUST = ITEMS.register("fine_dust",
             () -> new Item(new Item.Properties()));
@@ -216,6 +258,22 @@ public final class ModItems
             () -> new KnifeItem(Tiers.IRON, new Item.Properties()));
     public static final RegistryObject<Item> GOLDEN_KNIFE = ITEMS.register("golden_knife",
             () -> new KnifeItem(Tiers.GOLD, new Item.Properties()));
+
+    // Shears (2 knife blades; no flint)
+    public static final RegistryObject<Item> COPPER_SHEARS = ITEMS.register("copper_shears",
+            () -> new ModShearsItem(ModToolTiers.COPPER, new Item.Properties()));
+    public static final RegistryObject<Item> GOLDEN_SHEARS = ITEMS.register("golden_shears",
+            () -> new ModShearsItem(Tiers.GOLD, new Item.Properties()));
+    public static final RegistryObject<Item> IRON_SHEARS = ITEMS.register("iron_shears",
+            () -> new ModShearsItem(Tiers.IRON, new Item.Properties()));
+    public static final RegistryObject<Item> AMETHYST_SHEARS = ITEMS.register("amethyst_shears",
+            () -> new ModShearsItem(ModToolTiers.AMETHYST, new Item.Properties()));
+    public static final RegistryObject<Item> OBSIDIAN_SHEARS = ITEMS.register("obsidian_shears",
+            () -> new ModShearsItem(ModToolTiers.OBSIDIAN, new Item.Properties()));
+    public static final RegistryObject<Item> DIAMOND_SHEARS = ITEMS.register("diamond_shears",
+            () -> new ModShearsItem(Tiers.DIAMOND, new Item.Properties()));
+    public static final RegistryObject<Item> NETHERITE_SHEARS = ITEMS.register("netherite_shears",
+            () -> new ModShearsItem(Tiers.NETHERITE, new Item.Properties().fireResistant()));
     public static final RegistryObject<Item> DIAMOND_KNIFE = ITEMS.register("diamond_knife",
             () -> new KnifeItem(Tiers.DIAMOND, new Item.Properties()));
     public static final RegistryObject<Item> NETHERITE_KNIFE = ITEMS.register("netherite_knife",
@@ -239,7 +297,9 @@ public final class ModItems
     public static final RegistryObject<Item> NETHERITE_CHISEL = ITEMS.register("netherite_chisel",
             () -> new ChiselItem(Tiers.NETHERITE, new Item.Properties().fireResistant()));
 
-    // Hammers (no flint — too soft; gold included for mining/crushing)
+    // Hammers (gold included for mining/crushing)
+    public static final RegistryObject<Item> FLINT_HAMMER = ITEMS.register("flint_hammer",
+            () -> new HammerItem(ModToolTiers.FLINT, new Item.Properties()));
     public static final RegistryObject<Item> COPPER_HAMMER = ITEMS.register("copper_hammer",
             () -> new HammerItem(ModToolTiers.COPPER, new Item.Properties()));
     public static final RegistryObject<Item> GOLDEN_HAMMER = ITEMS.register("golden_hammer",
@@ -263,6 +323,7 @@ public final class ModItems
     public static final RegistryObject<Item> FLINT_BLADE = part("flint_blade");
     public static final RegistryObject<Item> FLINT_LONGBLADE = part("flint_longblade");
     public static final RegistryObject<Item> FLINT_SWORD_SUPPORT = part("flint_sword_support");
+    public static final RegistryObject<Item> FLINT_HAMMER_HEAD = part("flint_hammer_head");
     public static final RegistryObject<Item> FLINT_ARMOR_PLATE = part("flint_armor_plate");
 
     public static final RegistryObject<Item> OBSIDIAN_PICKAXE_HEAD = part("obsidian_pickaxe_head");
@@ -342,6 +403,39 @@ public final class ModItems
     public static final RegistryObject<Item> NETHERITE_HAMMER_HEAD = part("netherite_hammer_head");
     public static final RegistryObject<Item> NETHERITE_ARMOR_PLATE = part("netherite_armor_plate");
 
+    /** Smithing template: tool + matching netherite part → 3×3 area mining. */
+    public static final RegistryObject<Item> AREA_MINING_SMITHING_TEMPLATE =
+            ITEMS.register("area_mining_smithing_template", ModItems::areaMiningTemplate);
+
+    private static SmithingTemplateItem areaMiningTemplate()
+    {
+        return new SmithingTemplateItem(
+                Component.translatable("item.primalcraft.area_mining_smithing_template.applies_to")
+                        .withStyle(ChatFormatting.BLUE),
+                Component.translatable("item.primalcraft.area_mining_smithing_template.ingredients")
+                        .withStyle(ChatFormatting.BLUE),
+                Component.translatable("upgrade.primalcraft.area_mining")
+                        .withStyle(ChatFormatting.GRAY),
+                Component.translatable("item.primalcraft.area_mining_smithing_template.base_slot_description"),
+                Component.translatable("item.primalcraft.area_mining_smithing_template.additions_slot_description"),
+                List.of(
+                        new ResourceLocation("item/empty_slot_pickaxe"),
+                        new ResourceLocation("item/empty_slot_shovel"),
+                        new ResourceLocation("item/empty_slot_axe"),
+                        new ResourceLocation("item/empty_slot_hoe"),
+                        new ResourceLocation("item/empty_slot_sword")),
+                List.of(
+                        new ResourceLocation("item/empty_slot_ingot")))
+        {
+            @Override
+            public boolean isFoil(net.minecraft.world.item.ItemStack stack)
+            {
+                // Permanent enchanted glint on the rune tablet.
+                return true;
+            }
+        };
+    }
+
     private static RegistryObject<Item> mold(String name, ClayMoldType type, boolean fired)
     {
         return ITEMS.register(name, () -> new ClayMoldItem(
@@ -352,6 +446,19 @@ public final class ModItems
     private static RegistryObject<Item> part(String name)
     {
         return ITEMS.register(name, () -> new Item(new Item.Properties()));
+    }
+
+    private static RegistryObject<Item> shield(String name, ModShieldItem.Form form, ShieldTier tier,
+                                              boolean fireResistant)
+    {
+        return ITEMS.register(name, () -> {
+            Item.Properties props = new Item.Properties().durability(336);
+            if (fireResistant)
+            {
+                props.fireResistant();
+            }
+            return new ModShieldItem(form, tier, props);
+        });
     }
 
     public static void register(IEventBus eventBus)

@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 /**
- * 1 smooth stone slab + 4 identical logs (any mod) → work station of that wood.
+ * 3 smooth stone slabs + 4 identical logs (any mod) → work station of that wood.
  */
 public class WorkStationRecipe extends CustomRecipe
 {
@@ -42,7 +42,7 @@ public class WorkStationRecipe extends CustomRecipe
     @Override
     public boolean canCraftInDimensions(int width, int height)
     {
-        return width * height >= 5;
+        return width * height >= 7;
     }
 
     @Override
@@ -84,6 +84,6 @@ public class WorkStationRecipe extends CustomRecipe
             }
             logs++;
         }
-        return slabs == 1 && logs == 4 ? logType : null;
+        return slabs == 3 && logs == 4 ? logType : null;
     }
 }

@@ -5,6 +5,7 @@ import grgs.primalcraft.block.WorkStationCrafting;
 import grgs.primalcraft.block.WorkStationLogs;
 import grgs.primalcraft.block.WorkStationModelData;
 import grgs.primalcraft.item.ArmorPlating;
+import grgs.primalcraft.item.ShieldPlating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -103,6 +104,10 @@ public class WorkStationBlockEntity extends ImprovisedWorkStationBlockEntity
             return false;
         }
         Optional<ItemStack> plated = ArmorPlating.tryPlate(items);
+        if (plated.isEmpty())
+        {
+            plated = ShieldPlating.tryPlate(items);
+        }
         if (plated.isPresent())
         {
             items.clear();

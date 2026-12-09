@@ -16,10 +16,13 @@ import grgs.primalcraft.block.entity.PrimalOvenBlockEntity;
 import grgs.primalcraft.block.entity.SmelterBlockEntity;
 import grgs.primalcraft.block.entity.StoneStationBlockEntity;
 import grgs.primalcraft.fire.CharredLogBurning;
+import grgs.primalcraft.item.AreaMining;
+import grgs.primalcraft.item.AreaMiningBreak;
 import grgs.primalcraft.item.CarveGuide;
 import grgs.primalcraft.item.HammerCrushing;
 import grgs.primalcraft.item.KnifeItem;
 import grgs.primalcraft.item.ModItems;
+import grgs.primalcraft.item.VanillaShearsReplace;
 import grgs.primalcraft.pottery.ClayPatterns;
 import grgs.primalcraft.util.ToolTiers;
 import net.minecraft.core.BlockPos;
@@ -42,8 +45,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -55,6 +63,73 @@ public final class ModEvents
 
     private ModEvents()
     {
+    }
+
+    /** Vanilla shears → iron shears (no craft; replaces minecraft:shears). */
+    @SubscribeEvent
+    public static void onPlayerLoginReplaceShears(PlayerEvent.PlayerLoggedInEvent event)
+    {
+        VanillaShearsReplace.replaceInInventory(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTickReplaceShears(TickEvent.PlayerTickEvent event)
+    {
+        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide)
+        {
+            return;
+        }
+        if (event.player.tickCount % 40 != 0)
+        {
+            return;
+        }
+        VanillaShearsReplace.replaceInInventory(event.player);
+    }
+
+    @SubscribeEvent
+    public static void onShearsItemEntity(EntityJoinLevelEvent event)
+    {
+        if (event.getEntity() instanceof ItemEntity itemEntity)
+        {
+            VanillaShearsReplace.replaceItemEntity(itemEntity);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onShearsPickup(EntityItemPickupEvent event)
+    {
+        VanillaShearsReplace.replaceItemEntity(event.getItem());
+    }
+
+    @SubscribeEvent
+    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event)
+    {
+        if (event.getFace() != null)
+        {
+            AreaMiningBreak.rememberFace(event.getEntity(), event.getFace());
+        }
+    }
+
+    /** Face-aligned 3×3 for area-mining upgraded tools (sneak = single block). */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onAreaMiningBreak(BlockEvent.BreakEvent event)
+    {
+        if (event.isCanceled() || AreaMiningBreak.isBreakingAoe())
+        {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (player == null || !(event.getLevel() instanceof Level level))
+        {
+            return;
+        }
+        AreaMiningBreak.tryBreakArea(player, level, event.getPos(), event.getState());
+    }
+
+    @SubscribeEvent
+    public static void onAreaMiningTooltip(ItemTooltipEvent event)
+    {
+        AreaMining.appendHoverText(event.getItemStack(), event.getToolTip());
     }
 
     /**

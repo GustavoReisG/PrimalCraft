@@ -12,8 +12,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -29,14 +30,42 @@ import java.util.Map;
  */
 public final class CharredLogBurning
 {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     /** Time a log must stay next to fire before burning away (~10 s). */
     public static final int CHAR_DELAY_TICKS = 10 * 20;
 
     private static final Map<Long, Long> BURN_START = new HashMap<>();
     private static Method setFlammable;
+    private static boolean setFlammableResolved;
 
     private CharredLogBurning()
     {
+    }
+
+    /**
+     * Resolve FireBlock.setFlammable(Block, int, int) by signature.
+     * Name-based ObfuscationReflectionHelper fails under SRG runtime naming.
+     */
+    private static Method resolveSetFlammable()
+    {
+        for (Method method : FireBlock.class.getDeclaredMethods())
+        {
+            if (method.getReturnType() != void.class)
+            {
+                continue;
+            }
+            Class<?>[] params = method.getParameterTypes();
+            if (params.length == 3
+                    && params[0] == Block.class
+                    && params[1] == int.class
+                    && params[2] == int.class)
+            {
+                method.setAccessible(true);
+                return method;
+            }
+        }
+        return null;
     }
 
     /**
@@ -50,10 +79,19 @@ public final class CharredLogBurning
         {
             return;
         }
+        if (!setFlammableResolved)
+        {
+            setFlammable = resolveSetFlammable();
+            setFlammableResolved = true;
+            if (setFlammable == null)
+            {
+                LOGGER.error("Could not find FireBlock.setFlammable(Block, int, int); vanilla log burnout stays enabled.");
+                return;
+            }
+        }
         if (setFlammable == null)
         {
-            setFlammable = ObfuscationReflectionHelper.findMethod(
-                    FireBlock.class, "setFlammable", Block.class, int.class, int.class);
+            return;
         }
         for (Block block : ForgeRegistries.BLOCKS)
         {
@@ -69,8 +107,9 @@ public final class CharredLogBurning
                 // flammability=5 → isFlammable, side faces, and spread to nearby air
                 setFlammable.invoke(fire, block, 0, 5);
             }
-            catch (ReflectiveOperationException ignored)
+            catch (ReflectiveOperationException e)
             {
+                LOGGER.warn("Failed to adjust flammability for {}", ForgeRegistries.BLOCKS.getKey(block), e);
             }
         }
     }

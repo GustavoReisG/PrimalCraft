@@ -146,15 +146,10 @@ public enum ClayMoldType
         };
     }
 
-    /** Molten metal required to cast this mold. */
+    /** Molten metal required to cast this mold (2 raw ore at 250 mB each). */
     public int castCostMb()
     {
-        return switch (this)
-        {
-            case PICKAXE_HEAD, AXE_HEAD -> 3000;
-            case HOE_HEAD, LONGBLADE, ARMOR_PLATE, HAMMER_HEAD -> 2000;
-            case SHOVEL_HEAD, KNIFE_BLADE, SWORD_SUPPORT, CHISEL_HEAD -> 1000;
-        };
+        return 500;
     }
 
     /** Maps a tool-part item (any material) to a mold type by registry path suffix. */

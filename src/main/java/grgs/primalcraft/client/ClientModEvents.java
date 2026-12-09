@@ -8,7 +8,18 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import grgs.primalcraft.item.KnifeItem;
+import grgs.primalcraft.item.ModItems;
+import grgs.primalcraft.item.ModShieldItem;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -17,6 +28,7 @@ import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /** Ensures client BER classes are loaded and registered. */
 @Mod.EventBusSubscriber(modid = PrimalCraft.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -41,6 +53,24 @@ public final class ClientModEvents
         event.register(Items.LEATHER_CHESTPLATE, bar);
         event.register(Items.LEATHER_LEGGINGS, bar);
         event.register(Items.LEATHER_BOOTS, bar);
+
+        ShieldPlatingBarDecorator shieldPlateBar = new ShieldPlatingBarDecorator();
+        event.register(Items.SHIELD, shieldPlateBar);
+        event.register(ModItems.SMALL_SHIELD.get(), shieldPlateBar);
+
+        AreaMiningDecorator areaMining = new AreaMiningDecorator();
+        for (Item item : ForgeRegistries.ITEMS)
+        {
+            if (item instanceof KnifeItem)
+            {
+                continue;
+            }
+            if (item instanceof PickaxeItem || item instanceof ShovelItem || item instanceof AxeItem
+                    || item instanceof HoeItem || item instanceof ShearsItem || item instanceof SwordItem)
+            {
+                event.register(item, areaMining);
+            }
+        }
     }
 
     @SubscribeEvent
@@ -69,7 +99,21 @@ public final class ClientModEvents
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.SMELTER.get(), SmelterScreen::new);
             MenuScreens.register(ModMenus.GEM_CUTTER.get(), GemCutterScreen::new);
+            for (Item item : ForgeRegistries.ITEMS)
+            {
+                if (item instanceof ModShieldItem)
+                {
+                    registerShieldBlocking(item);
+                }
+            }
         });
+    }
+
+    private static void registerShieldBlocking(Item item)
+    {
+        ItemProperties.register(item, new ResourceLocation(PrimalCraft.MODID, "blocking"),
+                (stack, level, entity, seed) ->
+                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
     }
 
     @SubscribeEvent

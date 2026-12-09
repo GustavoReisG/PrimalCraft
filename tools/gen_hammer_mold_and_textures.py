@@ -11,16 +11,18 @@ BLOCK = ROOT / "src/main/resources/assets/primalcraft/textures/block"
 PATTERNS = ROOT / "src/main/resources/data/primalcraft/knapping_patterns"
 JAR = Path(r"C:\Users\Gusta\.gradle\caches\forge_gradle\minecraft_repo\versions\1.20.1\client-extra.jar")
 
-# Same head silhouette as gen_hammer_textures HEAD_ONLY (centered mallet)
+# Same silhouette as item textures (iron/flint_hammer_head) — diagonal mallet head
 HEAD = {
-    (6, 4), (7, 4), (8, 4), (9, 4),
-    (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5),
-    (5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (10, 6), (11, 6),
-    (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7), (11, 7),
+    (5, 3), (6, 3),
+    (4, 4), (5, 4), (6, 4), (7, 4),
+    (3, 5), (4, 5), (5, 5), (6, 5), (7, 5), (8, 5),
+    (3, 6), (4, 6), (5, 6), (6, 6), (7, 6), (8, 6),
+    (4, 7), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7),
     (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (11, 8),
-    (5, 9), (6, 9), (7, 9), (8, 9), (9, 9), (10, 9), (11, 9),
-    (5, 10), (6, 10), (7, 10), (8, 10), (9, 10), (10, 10),
-    (6, 11), (7, 11), (8, 11), (9, 11),
+    (7, 9), (8, 9), (9, 9), (10, 9), (11, 9), (12, 9),
+    (7, 10), (8, 10), (9, 10), (10, 10), (11, 10), (12, 10),
+    (8, 11), (9, 11), (10, 11), (11, 11),
+    (9, 12), (10, 12),
 }
 
 

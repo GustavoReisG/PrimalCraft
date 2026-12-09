@@ -8,6 +8,7 @@ import grgs.primalcraft.fire.CharredLogBurning;
 import grgs.primalcraft.item.BladeCrafting;
 import grgs.primalcraft.item.ChiselCrafting;
 import grgs.primalcraft.inventory.ModMenus;
+import grgs.primalcraft.item.ModAttributes;
 import grgs.primalcraft.item.ModCreativeTabs;
 import grgs.primalcraft.item.ModItems;
 import grgs.primalcraft.knapping.KnappingPatternReloadListener;
@@ -39,6 +40,7 @@ public class PrimalCraft
         ModBlockEntities.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModItems.register(modEventBus);
+        ModAttributes.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModFeatures.register(modEventBus);
         ModMenus.register(modEventBus);

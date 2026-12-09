@@ -1,13 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " I ",
-    "ISI",
-    "SSS"
+    "PPP",
+    "PDP",
+    "PIP"
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "S": { "item": "minecraft:smooth_stone" }
+    "P": { "tag": "primalcraft:crafting_stones" },
+    "D": { "item": "minecraft:diamond" },
+    "I": { "item": "minecraft:iron_ingot" }
   },
   "result": {
     "item": "primalcraft:gem_cutter"

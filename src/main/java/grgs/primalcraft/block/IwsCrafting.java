@@ -97,6 +97,7 @@ public final class IwsCrafting
         if (is(item, ModItems.FLINT_BLADE)) return Optional.of(new Part(Material.FLINT, PartRole.BLADE));
         if (is(item, ModItems.FLINT_LONGBLADE)) return Optional.of(new Part(Material.FLINT, PartRole.LONGBLADE));
         if (is(item, ModItems.FLINT_SWORD_SUPPORT)) return Optional.of(new Part(Material.FLINT, PartRole.SWORD_SUPPORT));
+        if (is(item, ModItems.FLINT_HAMMER_HEAD)) return Optional.of(new Part(Material.FLINT, PartRole.HAMMER_HEAD));
 
         if (is(item, ModItems.COPPER_PICKAXE_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.PICKAXE_HEAD));
         if (is(item, ModItems.COPPER_AXE_HEAD)) return Optional.of(new Part(Material.COPPER, PartRole.AXE_HEAD));
@@ -147,12 +148,19 @@ public final class IwsCrafting
             return false;
         }
         Part add = nextOpt.get();
-        if (parts.stream().anyMatch(p -> p.role() == add.role()))
+        Material locked = lockedMaterial(parts);
+        if (add.material() != null && locked != null && add.material() != locked)
         {
             return false;
         }
-        Material locked = lockedMaterial(parts);
-        if (add.material() != null && locked != null && add.material() != locked)
+        // Shears: two knife blades of the same material (copper only on IWS).
+        if (add.role() == PartRole.BLADE && parts.stream().allMatch(p -> p.role() == PartRole.BLADE))
+        {
+            List<Part> combined = new ArrayList<>(parts);
+            combined.add(add);
+            return isShearsPartial(combined);
+        }
+        if (parts.stream().anyMatch(p -> p.role() == add.role()))
         {
             return false;
         }
@@ -185,7 +193,24 @@ public final class IwsCrafting
             }
         }
         return isToolPartial(roles) || isKnifePartial(roles) || isChiselPartial(roles)
-                || isSwordPartial(roles) || isHammerPartial(roles);
+                || isSwordPartial(roles) || isHammerPartial(roles) || isShearsPartial(parts);
+    }
+
+    /** Copper shears = two copper knife blades. */
+    private static boolean isShearsPartial(List<Part> parts)
+    {
+        if (parts.isEmpty() || parts.size() > 2)
+        {
+            return false;
+        }
+        for (Part p : parts)
+        {
+            if (p.role() != PartRole.BLADE || p.material() != Material.COPPER)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean isToolPartial(EnumSet<PartRole> roles)
@@ -296,8 +321,10 @@ public final class IwsCrafting
                 || item == ModItems.COPPER_KNIFE.get()
                 || item == ModItems.FLINT_CHISEL.get()
                 || item == ModItems.COPPER_CHISEL.get()
+                || item == ModItems.FLINT_HAMMER.get()
                 || item == ModItems.COPPER_HAMMER.get()
-                || item == ModItems.GOLDEN_HAMMER.get();
+                || item == ModItems.GOLDEN_HAMMER.get()
+                || item == ModItems.COPPER_SHEARS.get();
     }
 
     public static Optional<ItemStack> tryCraft(List<ItemStack> stacks)
@@ -344,6 +371,10 @@ public final class IwsCrafting
 
         if (parts.size() == 2 && roles.contains(PartRole.STICK) && roles.contains(PartRole.HAMMER_HEAD))
         {
+            if (mat == Material.FLINT)
+            {
+                return Optional.of(new ItemStack(ModItems.FLINT_HAMMER.get()));
+            }
             if (mat == Material.COPPER)
             {
                 return Optional.of(new ItemStack(ModItems.COPPER_HAMMER.get()));
@@ -374,6 +405,10 @@ public final class IwsCrafting
         {
             return Optional.of(new ItemStack(tool(mat, PartRole.BLADE)));
         }
+        if (parts.size() == 2 && isShearsPartial(parts) && mat == Material.COPPER)
+        {
+            return Optional.of(new ItemStack(ModItems.COPPER_SHEARS.get()));
+        }
         if (parts.size() == 3
                 && roles.contains(PartRole.SMALL_STICK)
                 && roles.contains(PartRole.LONGBLADE)
@@ -382,6 +417,22 @@ public final class IwsCrafting
             return Optional.of(new ItemStack(tool(mat, PartRole.LONGBLADE)));
         }
         return Optional.empty();
+    }
+
+    /** Shears = two copper knife blades (finished with cord). */
+    public static boolean isShearsAssembly(List<ItemStack> stacks)
+    {
+        List<Part> parts = new ArrayList<>();
+        for (ItemStack stack : stacks)
+        {
+            Optional<Part> p = identify(stack);
+            if (p.isEmpty())
+            {
+                return false;
+            }
+            parts.add(p.get());
+        }
+        return parts.size() == 2 && isShearsPartial(parts);
     }
 
     /** Knife = small stick + blade (finished with a small stone). */
@@ -425,7 +476,7 @@ public final class IwsCrafting
                 && (roles.contains(PartRole.FLINT) || roles.contains(PartRole.CHISEL_HEAD));
     }
 
-    /** Copper/gold hammer = stick + hammer head (finished with fiber / string). */
+    /** Flint/copper/gold hammer = stick + hammer head (finished with fiber / string). */
     public static boolean isHammerAssembly(List<ItemStack> stacks)
     {
         if (stacks.size() != 2)
@@ -462,6 +513,7 @@ public final class IwsCrafting
         {
             return binder.is(ModItems.SMALL_STONE.get());
         }
+        // Tools, swords, hammers, shears — cord (or hammer elsewhere).
         return isCordBinder(binder);
     }
 
@@ -475,7 +527,12 @@ public final class IwsCrafting
             case HOE_HEAD -> mat == Material.FLINT ? ModItems.FLINT_HOE.get() : ModItems.COPPER_HOE.get();
             case BLADE -> mat == Material.FLINT ? ModItems.FLINT_KNIFE.get() : ModItems.COPPER_KNIFE.get();
             case LONGBLADE, SWORD_SUPPORT -> mat == Material.FLINT ? ModItems.FLINT_SWORD.get() : ModItems.COPPER_SWORD.get();
-            case HAMMER_HEAD -> mat == Material.GOLD ? ModItems.GOLDEN_HAMMER.get() : ModItems.COPPER_HAMMER.get();
+            case HAMMER_HEAD -> switch (mat)
+            {
+                case FLINT -> ModItems.FLINT_HAMMER.get();
+                case GOLD -> ModItems.GOLDEN_HAMMER.get();
+                default -> ModItems.COPPER_HAMMER.get();
+            };
             default -> Items.AIR;
         };
     }

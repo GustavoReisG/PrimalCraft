@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "SCS",
+    "SIS"
+  ],
+  "key": {
+    "S": { "tag": "primalcraft:crafting_stones" },
+    "C": { "item": "minecraft:copper_block" },
+    "I": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "primalcraft:smelter"
+  }
+}
