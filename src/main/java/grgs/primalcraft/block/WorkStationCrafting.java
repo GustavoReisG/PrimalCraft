@@ -3,7 +3,11 @@ package grgs.primalcraft.block;
 import grgs.primalcraft.item.ArmorPlating;
 import grgs.primalcraft.item.ChiselCrafting;
 import grgs.primalcraft.item.HammerItem;
+import grgs.primalcraft.item.ModBowItem;
+import grgs.primalcraft.item.ModCrossbowItem;
 import grgs.primalcraft.item.ModItems;
+import grgs.primalcraft.item.ModTridentItem;
+import grgs.primalcraft.item.RangedWeaponUpgrade;
 import grgs.primalcraft.item.ShieldPlating;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -93,7 +97,9 @@ public final class WorkStationCrafting
             return false;
         }
         if (ArmorPlating.isLeatherArmor(stack) || ArmorPlating.isArmorPlate(stack)
-                || ShieldPlating.isWoodenBase(stack))
+                || ShieldPlating.isWoodenBase(stack)
+                || RangedWeaponUpgrade.isVanillaRangedBase(stack)
+                || RangedWeaponUpgrade.isBowLimb(stack))
         {
             return true;
         }
@@ -224,16 +230,20 @@ public final class WorkStationCrafting
         {
             return false;
         }
-        if (ArmorPlating.canAdd(current, incoming) || ShieldPlating.canAdd(current, incoming))
+        if (ArmorPlating.canAdd(current, incoming) || ShieldPlating.canAdd(current, incoming)
+                || RangedWeaponUpgrade.canAdd(current, incoming))
         {
             return true;
         }
-        // Do not mix plating with tool-part assembly.
+        // Do not mix plating / ranged upgrades with tool-part assembly.
         if (ArmorPlating.isArmorAssembly(current)
                 || ShieldPlating.isShieldAssembly(current)
+                || RangedWeaponUpgrade.isRangedAssembly(current)
                 || ArmorPlating.isLeatherArmor(incoming)
                 || ShieldPlating.isWoodenBase(incoming)
-                || ArmorPlating.isArmorPlate(incoming))
+                || ArmorPlating.isArmorPlate(incoming)
+                || RangedWeaponUpgrade.isVanillaRangedBase(incoming)
+                || RangedWeaponUpgrade.isBowLimb(incoming))
         {
             return false;
         }
@@ -464,7 +474,9 @@ public final class WorkStationCrafting
                 || item == ModItems.NETHERITE_HAMMER.get()
                 || item == ModItems.GOLDEN_SHEARS.get() || item == ModItems.IRON_SHEARS.get()
                 || item == ModItems.AMETHYST_SHEARS.get() || item == ModItems.OBSIDIAN_SHEARS.get()
-                || item == ModItems.DIAMOND_SHEARS.get() || item == ModItems.NETHERITE_SHEARS.get();
+                || item == ModItems.DIAMOND_SHEARS.get() || item == ModItems.NETHERITE_SHEARS.get()
+                || item instanceof ModBowItem || item instanceof ModCrossbowItem
+                || item instanceof ModTridentItem;
     }
 
     public static Optional<ItemStack> tryCraft(List<ItemStack> stacks)
@@ -605,7 +617,8 @@ public final class WorkStationCrafting
     public static boolean canFinishWithHammer(List<ItemStack> assembly, ItemStack hammer)
     {
         if (ArmorPlating.canFinishWithHammer(assembly, hammer)
-                || ShieldPlating.canFinishWithHammer(assembly, hammer))
+                || ShieldPlating.canFinishWithHammer(assembly, hammer)
+                || RangedWeaponUpgrade.canFinishWithHammer(assembly, hammer))
         {
             return true;
         }

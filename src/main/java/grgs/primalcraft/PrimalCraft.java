@@ -10,6 +10,7 @@ import grgs.primalcraft.item.ChiselCrafting;
 import grgs.primalcraft.inventory.ModMenus;
 import grgs.primalcraft.item.ModAttributes;
 import grgs.primalcraft.item.ModCreativeTabs;
+import grgs.primalcraft.item.ModEnchantments;
 import grgs.primalcraft.item.ModItems;
 import grgs.primalcraft.knapping.KnappingPatternReloadListener;
 import grgs.primalcraft.knapping.KnappingPatternsBootstrap;
@@ -40,6 +41,7 @@ public class PrimalCraft
         ModBlockEntities.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModItems.register(modEventBus);
+        ModEnchantments.register(modEventBus);
         ModAttributes.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModFeatures.register(modEventBus);

@@ -134,6 +134,8 @@ public final class ModItems
             ClayMoldType.HAMMER_HEAD, false);
     public static final RegistryObject<Item> CLAY_MOLD_ARMOR_PLATE = mold("clay_mold_armor_plate",
             ClayMoldType.ARMOR_PLATE, false);
+    public static final RegistryObject<Item> CLAY_MOLD_BOW_LIMB = mold("clay_mold_bow_limb",
+            ClayMoldType.BOW_LIMB, false);
 
     public static final RegistryObject<Item> FIRED_CLAY_MOLD_PICKAXE_HEAD = mold("fired_clay_mold_pickaxe_head",
             ClayMoldType.PICKAXE_HEAD, true);
@@ -155,6 +157,8 @@ public final class ModItems
             ClayMoldType.HAMMER_HEAD, true);
     public static final RegistryObject<Item> FIRED_CLAY_MOLD_ARMOR_PLATE = mold("fired_clay_mold_armor_plate",
             ClayMoldType.ARMOR_PLATE, true);
+    public static final RegistryObject<Item> FIRED_CLAY_MOLD_BOW_LIMB = mold("fired_clay_mold_bow_limb",
+            ClayMoldType.BOW_LIMB, true);
 
     public static final RegistryObject<Item> WORK_STATION = ITEMS.register("work_station",
             () -> new WorkStationBlockItem(new Item.Properties()));
@@ -325,6 +329,7 @@ public final class ModItems
     public static final RegistryObject<Item> FLINT_SWORD_SUPPORT = part("flint_sword_support");
     public static final RegistryObject<Item> FLINT_HAMMER_HEAD = part("flint_hammer_head");
     public static final RegistryObject<Item> FLINT_ARMOR_PLATE = part("flint_armor_plate");
+    public static final RegistryObject<Item> FLINT_BOW_LIMB = part("flint_bow_limb");
 
     public static final RegistryObject<Item> OBSIDIAN_PICKAXE_HEAD = part("obsidian_pickaxe_head");
     public static final RegistryObject<Item> OBSIDIAN_SHOVEL_HEAD = part("obsidian_shovel_head");
@@ -336,6 +341,7 @@ public final class ModItems
     public static final RegistryObject<Item> OBSIDIAN_CHISEL_HEAD = part("obsidian_chisel_head");
     public static final RegistryObject<Item> OBSIDIAN_HAMMER_HEAD = part("obsidian_hammer_head");
     public static final RegistryObject<Item> OBSIDIAN_ARMOR_PLATE = part("obsidian_armor_plate");
+    public static final RegistryObject<Item> OBSIDIAN_BOW_LIMB = part("obsidian_bow_limb");
 
     public static final RegistryObject<Item> COPPER_PICKAXE_HEAD = part("copper_pickaxe_head");
     public static final RegistryObject<Item> COPPER_SHOVEL_HEAD = part("copper_shovel_head");
@@ -347,6 +353,7 @@ public final class ModItems
     public static final RegistryObject<Item> COPPER_CHISEL_HEAD = part("copper_chisel_head");
     public static final RegistryObject<Item> COPPER_HAMMER_HEAD = part("copper_hammer_head");
     public static final RegistryObject<Item> COPPER_ARMOR_PLATE = part("copper_armor_plate");
+    public static final RegistryObject<Item> COPPER_BOW_LIMB = part("copper_bow_limb");
 
     public static final RegistryObject<Item> AMETHYST_PICKAXE_HEAD = part("amethyst_pickaxe_head");
     public static final RegistryObject<Item> AMETHYST_SHOVEL_HEAD = part("amethyst_shovel_head");
@@ -358,6 +365,7 @@ public final class ModItems
     public static final RegistryObject<Item> AMETHYST_CHISEL_HEAD = part("amethyst_chisel_head");
     public static final RegistryObject<Item> AMETHYST_HAMMER_HEAD = part("amethyst_hammer_head");
     public static final RegistryObject<Item> AMETHYST_ARMOR_PLATE = part("amethyst_armor_plate");
+    public static final RegistryObject<Item> AMETHYST_BOW_LIMB = part("amethyst_bow_limb");
 
     public static final RegistryObject<Item> IRON_PICKAXE_HEAD = part("iron_pickaxe_head");
     public static final RegistryObject<Item> IRON_SHOVEL_HEAD = part("iron_shovel_head");
@@ -369,6 +377,7 @@ public final class ModItems
     public static final RegistryObject<Item> IRON_CHISEL_HEAD = part("iron_chisel_head");
     public static final RegistryObject<Item> IRON_HAMMER_HEAD = part("iron_hammer_head");
     public static final RegistryObject<Item> IRON_ARMOR_PLATE = part("iron_armor_plate");
+    public static final RegistryObject<Item> IRON_BOW_LIMB = part("iron_bow_limb");
 
     public static final RegistryObject<Item> GOLDEN_PICKAXE_HEAD = part("golden_pickaxe_head");
     public static final RegistryObject<Item> GOLDEN_SHOVEL_HEAD = part("golden_shovel_head");
@@ -380,6 +389,7 @@ public final class ModItems
     public static final RegistryObject<Item> GOLDEN_CHISEL_HEAD = part("golden_chisel_head");
     public static final RegistryObject<Item> GOLDEN_HAMMER_HEAD = part("golden_hammer_head");
     public static final RegistryObject<Item> GOLDEN_ARMOR_PLATE = part("golden_armor_plate");
+    public static final RegistryObject<Item> GOLDEN_BOW_LIMB = part("golden_bow_limb");
 
     public static final RegistryObject<Item> DIAMOND_PICKAXE_HEAD = part("diamond_pickaxe_head");
     public static final RegistryObject<Item> DIAMOND_SHOVEL_HEAD = part("diamond_shovel_head");
@@ -391,6 +401,7 @@ public final class ModItems
     public static final RegistryObject<Item> DIAMOND_CHISEL_HEAD = part("diamond_chisel_head");
     public static final RegistryObject<Item> DIAMOND_HAMMER_HEAD = part("diamond_hammer_head");
     public static final RegistryObject<Item> DIAMOND_ARMOR_PLATE = part("diamond_armor_plate");
+    public static final RegistryObject<Item> DIAMOND_BOW_LIMB = part("diamond_bow_limb");
 
     public static final RegistryObject<Item> NETHERITE_PICKAXE_HEAD = part("netherite_pickaxe_head");
     public static final RegistryObject<Item> NETHERITE_SHOVEL_HEAD = part("netherite_shovel_head");
@@ -402,6 +413,32 @@ public final class ModItems
     public static final RegistryObject<Item> NETHERITE_CHISEL_HEAD = part("netherite_chisel_head");
     public static final RegistryObject<Item> NETHERITE_HAMMER_HEAD = part("netherite_hammer_head");
     public static final RegistryObject<Item> NETHERITE_ARMOR_PLATE = part("netherite_armor_plate");
+    public static final RegistryObject<Item> NETHERITE_BOW_LIMB = part("netherite_bow_limb");
+
+    // Ranged weapons (vanilla base + material upgrade on Work Station)
+    public static final RegistryObject<Item> COPPER_BOW = bow("copper_bow", RangedWeaponTier.COPPER, false);
+    public static final RegistryObject<Item> GOLDEN_BOW = bow("golden_bow", RangedWeaponTier.GOLD, false);
+    public static final RegistryObject<Item> IRON_BOW = bow("iron_bow", RangedWeaponTier.IRON, false);
+    public static final RegistryObject<Item> AMETHYST_BOW = bow("amethyst_bow", RangedWeaponTier.AMETHYST, false);
+    public static final RegistryObject<Item> DIAMOND_BOW = bow("diamond_bow", RangedWeaponTier.DIAMOND, false);
+    public static final RegistryObject<Item> OBSIDIAN_BOW = bow("obsidian_bow", RangedWeaponTier.OBSIDIAN, false);
+    public static final RegistryObject<Item> NETHERITE_BOW = bow("netherite_bow", RangedWeaponTier.NETHERITE, true);
+
+    public static final RegistryObject<Item> COPPER_CROSSBOW = crossbow("copper_crossbow", RangedWeaponTier.COPPER, false);
+    public static final RegistryObject<Item> GOLDEN_CROSSBOW = crossbow("golden_crossbow", RangedWeaponTier.GOLD, false);
+    public static final RegistryObject<Item> IRON_CROSSBOW = crossbow("iron_crossbow", RangedWeaponTier.IRON, false);
+    public static final RegistryObject<Item> AMETHYST_CROSSBOW = crossbow("amethyst_crossbow", RangedWeaponTier.AMETHYST, false);
+    public static final RegistryObject<Item> DIAMOND_CROSSBOW = crossbow("diamond_crossbow", RangedWeaponTier.DIAMOND, false);
+    public static final RegistryObject<Item> OBSIDIAN_CROSSBOW = crossbow("obsidian_crossbow", RangedWeaponTier.OBSIDIAN, false);
+    public static final RegistryObject<Item> NETHERITE_CROSSBOW = crossbow("netherite_crossbow", RangedWeaponTier.NETHERITE, true);
+
+    public static final RegistryObject<Item> COPPER_TRIDENT = trident("copper_trident", RangedWeaponTier.COPPER, false);
+    public static final RegistryObject<Item> GOLDEN_TRIDENT = trident("golden_trident", RangedWeaponTier.GOLD, false);
+    public static final RegistryObject<Item> IRON_TRIDENT = trident("iron_trident", RangedWeaponTier.IRON, false);
+    public static final RegistryObject<Item> AMETHYST_TRIDENT = trident("amethyst_trident", RangedWeaponTier.AMETHYST, false);
+    public static final RegistryObject<Item> DIAMOND_TRIDENT = trident("diamond_trident", RangedWeaponTier.DIAMOND, false);
+    public static final RegistryObject<Item> OBSIDIAN_TRIDENT = trident("obsidian_trident", RangedWeaponTier.OBSIDIAN, false);
+    public static final RegistryObject<Item> NETHERITE_TRIDENT = trident("netherite_trident", RangedWeaponTier.NETHERITE, true);
 
     /** Smithing template: tool + matching netherite part → 3×3 area mining. */
     public static final RegistryObject<Item> AREA_MINING_SMITHING_TEMPLATE =
@@ -458,6 +495,42 @@ public final class ModItems
                 props.fireResistant();
             }
             return new ModShieldItem(form, tier, props);
+        });
+    }
+
+    private static RegistryObject<Item> bow(String name, RangedWeaponTier tier, boolean fireResistant)
+    {
+        return ITEMS.register(name, () -> {
+            Item.Properties props = new Item.Properties().durability(384);
+            if (fireResistant)
+            {
+                props.fireResistant();
+            }
+            return new ModBowItem(tier, props);
+        });
+    }
+
+    private static RegistryObject<Item> crossbow(String name, RangedWeaponTier tier, boolean fireResistant)
+    {
+        return ITEMS.register(name, () -> {
+            Item.Properties props = new Item.Properties().durability(465);
+            if (fireResistant)
+            {
+                props.fireResistant();
+            }
+            return new ModCrossbowItem(tier, props);
+        });
+    }
+
+    private static RegistryObject<Item> trident(String name, RangedWeaponTier tier, boolean fireResistant)
+    {
+        return ITEMS.register(name, () -> {
+            Item.Properties props = new Item.Properties().durability(250);
+            if (fireResistant)
+            {
+                props.fireResistant();
+            }
+            return new ModTridentItem(tier, props);
         });
     }
 

@@ -139,7 +139,51 @@ public final class JeiRecipeGenerator
         addArmorSet(out, ArmorPlating.PlateMaterial.NETHERITE, ModItems.NETHERITE_ARMOR_PLATE.get(),
                 Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
 
+        addRangedLimb(out, ModItems.COPPER_BOW_LIMB.get(), Items.BOW, ModItems.COPPER_BOW.get(), WorkStationCrafting.HammerTier.COPPER);
+        addRangedLimb(out, ModItems.GOLDEN_BOW_LIMB.get(), Items.BOW, ModItems.GOLDEN_BOW.get(), WorkStationCrafting.HammerTier.COPPER);
+        addRangedLimb(out, ModItems.IRON_BOW_LIMB.get(), Items.BOW, ModItems.IRON_BOW.get(), WorkStationCrafting.HammerTier.COPPER);
+        addRangedLimb(out, ModItems.AMETHYST_BOW_LIMB.get(), Items.BOW, ModItems.AMETHYST_BOW.get(), WorkStationCrafting.HammerTier.IRON);
+        addRangedLimb(out, ModItems.DIAMOND_BOW_LIMB.get(), Items.BOW, ModItems.DIAMOND_BOW.get(), WorkStationCrafting.HammerTier.OBSIDIAN);
+        addRangedLimb(out, ModItems.OBSIDIAN_BOW_LIMB.get(), Items.BOW, ModItems.OBSIDIAN_BOW.get(), WorkStationCrafting.HammerTier.AMETHYST);
+        addRangedLimb(out, ModItems.NETHERITE_BOW_LIMB.get(), Items.BOW, ModItems.NETHERITE_BOW.get(), WorkStationCrafting.HammerTier.DIAMOND);
+
+        addRangedLimb(out, ModItems.COPPER_BOW_LIMB.get(), Items.CROSSBOW, ModItems.COPPER_CROSSBOW.get(), WorkStationCrafting.HammerTier.COPPER);
+        addRangedLimb(out, ModItems.GOLDEN_BOW_LIMB.get(), Items.CROSSBOW, ModItems.GOLDEN_CROSSBOW.get(), WorkStationCrafting.HammerTier.COPPER);
+        addRangedLimb(out, ModItems.IRON_BOW_LIMB.get(), Items.CROSSBOW, ModItems.IRON_CROSSBOW.get(), WorkStationCrafting.HammerTier.COPPER);
+        addRangedLimb(out, ModItems.AMETHYST_BOW_LIMB.get(), Items.CROSSBOW, ModItems.AMETHYST_CROSSBOW.get(), WorkStationCrafting.HammerTier.IRON);
+        addRangedLimb(out, ModItems.DIAMOND_BOW_LIMB.get(), Items.CROSSBOW, ModItems.DIAMOND_CROSSBOW.get(), WorkStationCrafting.HammerTier.OBSIDIAN);
+        addRangedLimb(out, ModItems.OBSIDIAN_BOW_LIMB.get(), Items.CROSSBOW, ModItems.OBSIDIAN_CROSSBOW.get(), WorkStationCrafting.HammerTier.AMETHYST);
+        addRangedLimb(out, ModItems.NETHERITE_BOW_LIMB.get(), Items.CROSSBOW, ModItems.NETHERITE_CROSSBOW.get(), WorkStationCrafting.HammerTier.DIAMOND);
+
+        addTridentUpgrade(out, ModItems.COPPER_BLADE.get(), ModItems.COPPER_TRIDENT.get(), WorkStationCrafting.HammerTier.COPPER);
+        addTridentUpgrade(out, ModItems.GOLDEN_BLADE.get(), ModItems.GOLDEN_TRIDENT.get(), WorkStationCrafting.HammerTier.COPPER);
+        addTridentUpgrade(out, ModItems.IRON_BLADE.get(), ModItems.IRON_TRIDENT.get(), WorkStationCrafting.HammerTier.COPPER);
+        addTridentUpgrade(out, ModItems.AMETHYST_BLADE.get(), ModItems.AMETHYST_TRIDENT.get(), WorkStationCrafting.HammerTier.IRON);
+        addTridentUpgrade(out, ModItems.DIAMOND_BLADE.get(), ModItems.DIAMOND_TRIDENT.get(), WorkStationCrafting.HammerTier.OBSIDIAN);
+        addTridentUpgrade(out, ModItems.OBSIDIAN_BLADE.get(), ModItems.OBSIDIAN_TRIDENT.get(), WorkStationCrafting.HammerTier.AMETHYST);
+        addTridentUpgrade(out, ModItems.NETHERITE_BLADE.get(), ModItems.NETHERITE_TRIDENT.get(), WorkStationCrafting.HammerTier.DIAMOND);
+
         return out;
+    }
+
+    private static void addRangedLimb(List<AssemblyRecipe> out, Item limb, Item base, Item result,
+                                      WorkStationCrafting.HammerTier min)
+    {
+        out.add(new AssemblyRecipe(
+                List.of(new ItemStack(base), new ItemStack(limb)),
+                hammersAtLeast(min),
+                new ItemStack(result),
+                false));
+    }
+
+    private static void addTridentUpgrade(List<AssemblyRecipe> out, Item blade, Item result,
+                                          WorkStationCrafting.HammerTier min)
+    {
+        out.add(new AssemblyRecipe(
+                List.of(new ItemStack(Items.TRIDENT), new ItemStack(blade, 3)),
+                hammersAtLeast(min),
+                new ItemStack(result),
+                false));
     }
 
     private static void addCordTool(List<AssemblyRecipe> out, Item handle, Item head, Item result)

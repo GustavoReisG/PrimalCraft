@@ -30,7 +30,8 @@ public enum ClayMoldType
     SWORD_SUPPORT("sword_support", "sword_support"),
     CHISEL_HEAD("chisel_head", "chisel_head"),
     HAMMER_HEAD("hammer_head", "hammer_head"),
-    ARMOR_PLATE("armor_plate", "armor_plate");
+    ARMOR_PLATE("armor_plate", "armor_plate"),
+    BOW_LIMB("bow_limb", "bow_limb");
 
     private final String suffix;
     /** Knapping / tool-part path suffix (e.g. {@code blade} for knife molds). */
@@ -126,6 +127,7 @@ public enum ClayMoldType
             case CHISEL_HEAD -> ModItems.CLAY_MOLD_CHISEL_HEAD;
             case HAMMER_HEAD -> ModItems.CLAY_MOLD_HAMMER_HEAD;
             case ARMOR_PLATE -> ModItems.CLAY_MOLD_ARMOR_PLATE;
+            case BOW_LIMB -> ModItems.CLAY_MOLD_BOW_LIMB;
         };
     }
 
@@ -143,6 +145,7 @@ public enum ClayMoldType
             case CHISEL_HEAD -> ModItems.FIRED_CLAY_MOLD_CHISEL_HEAD;
             case HAMMER_HEAD -> ModItems.FIRED_CLAY_MOLD_HAMMER_HEAD;
             case ARMOR_PLATE -> ModItems.FIRED_CLAY_MOLD_ARMOR_PLATE;
+            case BOW_LIMB -> ModItems.FIRED_CLAY_MOLD_BOW_LIMB;
         };
     }
 

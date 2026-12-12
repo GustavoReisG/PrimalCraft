@@ -7,7 +7,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
@@ -17,9 +16,14 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import grgs.primalcraft.item.KnifeItem;
+import grgs.primalcraft.item.ModBowItem;
+import grgs.primalcraft.item.ModCrossbowItem;
 import grgs.primalcraft.item.ModItems;
 import grgs.primalcraft.item.ModShieldItem;
+import grgs.primalcraft.item.ModTridentItem;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -43,6 +47,7 @@ public final class ClientModEvents
     {
         event.registerReloadListener(ClayMoldColors.listener());
         event.registerReloadListener(ObsidianPlateColors.listener());
+        event.registerReloadListener(ModTridentItemRenderer.INSTANCE);
     }
 
     @SubscribeEvent
@@ -77,6 +82,7 @@ public final class ClientModEvents
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
     {
         event.registerEntityRenderer(EntityType.ITEM, FlatItemEntityRenderer::new);
+        event.registerEntityRenderer(EntityType.TRIDENT, ModThrownTridentRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLINT_PLATE.get(), FlintShardRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STONE_PILE.get(), StoneStationRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.IMPROVISED_WORK_STATION.get(),
@@ -105,8 +111,27 @@ public final class ClientModEvents
                 {
                     registerShieldBlocking(item);
                 }
+                if (item instanceof ModBowItem)
+                {
+                    registerBowPull(item);
+                }
+                if (item instanceof ModCrossbowItem)
+                {
+                    registerCrossbowPredicates(item);
+                }
+                if (item instanceof ModTridentItem)
+                {
+                    registerTridentThrowing(item);
+                }
             }
         });
+    }
+
+    private static void registerTridentThrowing(Item item)
+    {
+        ItemProperties.register(item, new ResourceLocation("throwing"),
+                (stack, level, entity, seed) ->
+                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
     }
 
     private static void registerShieldBlocking(Item item)
@@ -114,6 +139,43 @@ public final class ClientModEvents
         ItemProperties.register(item, new ResourceLocation(PrimalCraft.MODID, "blocking"),
                 (stack, level, entity, seed) ->
                         entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+    }
+
+    private static void registerBowPull(Item item)
+    {
+        ItemProperties.register(item, new ResourceLocation("pulling"),
+                (stack, level, entity, seed) ->
+                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+        ItemProperties.register(item, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+            if (entity == null || !entity.isUsingItem() || entity.getUseItem() != stack)
+            {
+                return 0.0F;
+            }
+            return (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
+        });
+    }
+
+    private static void registerCrossbowPredicates(Item item)
+    {
+        ItemProperties.register(item, new ResourceLocation("pulling"),
+                (stack, level, entity, seed) ->
+                        entity != null && entity.isUsingItem() && entity.getUseItem() == stack
+                                && !CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+        ItemProperties.register(item, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+            if (entity == null || !entity.isUsingItem() || entity.getUseItem() != stack
+                    || CrossbowItem.isCharged(stack))
+            {
+                return 0.0F;
+            }
+            int charge = CrossbowItem.getChargeDuration(stack);
+            return charge == 0 ? 0.0F
+                    : (float) (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / (float) charge;
+        });
+        ItemProperties.register(item, new ResourceLocation("charged"),
+                (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+        ItemProperties.register(item, new ResourceLocation("firework"),
+                (stack, level, entity, seed) -> CrossbowItem.containsChargedProjectile(stack, Items.FIREWORK_ROCKET)
+                        ? 1.0F : 0.0F);
     }
 
     @SubscribeEvent
@@ -127,6 +189,11 @@ public final class ClientModEvents
         event.register(CrucibleTongsRenderer.IRON_HELD);
         event.register(CrucibleTongsRenderer.WOODEN_GUI);
         event.register(CrucibleTongsRenderer.IRON_GUI);
+        for (String prefix : new String[]{
+                "copper", "golden", "iron", "amethyst", "obsidian", "diamond", "netherite"})
+        {
+            event.register(new ResourceLocation(PrimalCraft.MODID, "item/" + prefix + "_trident_gui"));
+        }
     }
 
     @SubscribeEvent

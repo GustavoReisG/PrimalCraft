@@ -33,7 +33,8 @@ public final class GemCutterRecipes
                 ModItems.AMETHYST_SWORD_SUPPORT.get(),
                 ModItems.AMETHYST_CHISEL_HEAD.get(),
                 ModItems.AMETHYST_HAMMER_HEAD.get(),
-                ModItems.AMETHYST_ARMOR_PLATE.get());
+                ModItems.AMETHYST_ARMOR_PLATE.get(),
+                ModItems.AMETHYST_BOW_LIMB.get());
         addGem(Items.DIAMOND,
                 ModItems.DIAMOND_PICKAXE_HEAD.get(),
                 ModItems.DIAMOND_AXE_HEAD.get(),
@@ -44,7 +45,8 @@ public final class GemCutterRecipes
                 ModItems.DIAMOND_SWORD_SUPPORT.get(),
                 ModItems.DIAMOND_CHISEL_HEAD.get(),
                 ModItems.DIAMOND_HAMMER_HEAD.get(),
-                ModItems.DIAMOND_ARMOR_PLATE.get());
+                ModItems.DIAMOND_ARMOR_PLATE.get(),
+                ModItems.DIAMOND_BOW_LIMB.get());
     }
 
     private GemCutterRecipes()

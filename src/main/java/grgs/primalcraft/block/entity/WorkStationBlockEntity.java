@@ -5,6 +5,7 @@ import grgs.primalcraft.block.WorkStationCrafting;
 import grgs.primalcraft.block.WorkStationLogs;
 import grgs.primalcraft.block.WorkStationModelData;
 import grgs.primalcraft.item.ArmorPlating;
+import grgs.primalcraft.item.RangedWeaponUpgrade;
 import grgs.primalcraft.item.ShieldPlating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -116,7 +117,11 @@ public class WorkStationBlockEntity extends ImprovisedWorkStationBlockEntity
             syncWood();
             return true;
         }
-        Optional<ItemStack> crafted = WorkStationCrafting.tryCraft(items);
+        Optional<ItemStack> crafted = RangedWeaponUpgrade.tryCraft(items);
+        if (crafted.isEmpty())
+        {
+            crafted = WorkStationCrafting.tryCraft(items);
+        }
         if (crafted.isEmpty())
         {
             crafted = IwsCrafting.tryCraft(items);
