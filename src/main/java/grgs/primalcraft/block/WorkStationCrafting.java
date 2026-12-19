@@ -667,7 +667,8 @@ public final class WorkStationCrafting
             case PICKAXE_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_PICKAXE.get();
-                case COPPER, GOLD -> ModItems.COPPER_PICKAXE.get();
+                case COPPER -> ModItems.COPPER_PICKAXE.get();
+                case GOLD -> Items.GOLDEN_PICKAXE;
                 case IRON -> Items.IRON_PICKAXE;
                 case AMETHYST -> ModItems.AMETHYST_PICKAXE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_PICKAXE.get();
@@ -677,7 +678,8 @@ public final class WorkStationCrafting
             case AXE_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_AXE.get();
-                case COPPER, GOLD -> ModItems.COPPER_AXE.get();
+                case COPPER -> ModItems.COPPER_AXE.get();
+                case GOLD -> Items.GOLDEN_AXE;
                 case IRON -> Items.IRON_AXE;
                 case AMETHYST -> ModItems.AMETHYST_AXE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_AXE.get();
@@ -687,7 +689,8 @@ public final class WorkStationCrafting
             case SHOVEL_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_SHOVEL.get();
-                case COPPER, GOLD -> ModItems.COPPER_SHOVEL.get();
+                case COPPER -> ModItems.COPPER_SHOVEL.get();
+                case GOLD -> Items.GOLDEN_SHOVEL;
                 case IRON -> Items.IRON_SHOVEL;
                 case AMETHYST -> ModItems.AMETHYST_SHOVEL.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_SHOVEL.get();
@@ -697,7 +700,8 @@ public final class WorkStationCrafting
             case HOE_HEAD -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_HOE.get();
-                case COPPER, GOLD -> ModItems.COPPER_HOE.get();
+                case COPPER -> ModItems.COPPER_HOE.get();
+                case GOLD -> Items.GOLDEN_HOE;
                 case IRON -> Items.IRON_HOE;
                 case AMETHYST -> ModItems.AMETHYST_HOE.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_HOE.get();
@@ -718,7 +722,8 @@ public final class WorkStationCrafting
             case LONGBLADE, SWORD_SUPPORT -> switch (mat)
             {
                 case FLINT -> ModItems.FLINT_SWORD.get();
-                case COPPER, GOLD -> ModItems.COPPER_SWORD.get();
+                case COPPER -> ModItems.COPPER_SWORD.get();
+                case GOLD -> Items.GOLDEN_SWORD;
                 case IRON -> Items.IRON_SWORD;
                 case AMETHYST -> ModItems.AMETHYST_SWORD.get();
                 case OBSIDIAN -> ModItems.OBSIDIAN_SWORD.get();

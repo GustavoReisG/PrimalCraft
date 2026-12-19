@@ -85,6 +85,14 @@ public final class JeiRecipeGenerator
     {
         List<AssemblyRecipe> out = new ArrayList<>();
 
+        addHammerTool(out, Items.STICK, ModItems.GOLDEN_PICKAXE_HEAD.get(), Items.GOLDEN_PICKAXE, WorkStationCrafting.HammerTier.COPPER);
+        addHammerTool(out, Items.STICK, ModItems.GOLDEN_AXE_HEAD.get(), Items.GOLDEN_AXE, WorkStationCrafting.HammerTier.COPPER);
+        addHammerTool(out, Items.STICK, ModItems.GOLDEN_SHOVEL_HEAD.get(), Items.GOLDEN_SHOVEL, WorkStationCrafting.HammerTier.COPPER);
+        addHammerTool(out, Items.STICK, ModItems.GOLDEN_HOE_HEAD.get(), Items.GOLDEN_HOE, WorkStationCrafting.HammerTier.COPPER);
+        addHammerTool(out, ModItems.SMALL_STICK.get(), ModItems.GOLDEN_BLADE.get(), ModItems.GOLDEN_KNIFE.get(), WorkStationCrafting.HammerTier.COPPER);
+        addHammerTool(out, ModItems.SMALL_STICK.get(), ModItems.GOLDEN_CHISEL_HEAD.get(), ModItems.GOLDEN_CHISEL.get(), WorkStationCrafting.HammerTier.COPPER);
+        addHammerSword(out, ModItems.GOLDEN_LONGBLADE.get(), ModItems.GOLDEN_SWORD_SUPPORT.get(), Items.GOLDEN_SWORD, WorkStationCrafting.HammerTier.COPPER);
+
         addHammerTool(out, Items.STICK, ModItems.IRON_PICKAXE_HEAD.get(), Items.IRON_PICKAXE, WorkStationCrafting.HammerTier.COPPER);
         addHammerTool(out, Items.STICK, ModItems.IRON_AXE_HEAD.get(), Items.IRON_AXE, WorkStationCrafting.HammerTier.COPPER);
         addHammerTool(out, Items.STICK, ModItems.IRON_SHOVEL_HEAD.get(), Items.IRON_SHOVEL, WorkStationCrafting.HammerTier.COPPER);

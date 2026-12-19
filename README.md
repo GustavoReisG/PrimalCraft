@@ -59,7 +59,7 @@ Flint & pebbles ─► Improvised Work Station ─► Flint tools
 |---|---|---|---|
 | Flint | Knapping a flint plate with a chisel | Improvised WS | Natural fiber / string |
 | Copper | Casting | Improvised WS | Natural fiber / string |
-| Gold | Casting (hammer, knife, chisel, shears, plates, limbs) | Work Station | Copper hammer+ |
+| Gold | Casting | Work Station | Copper hammer+ |
 | Iron | Casting | Work Station | Copper hammer+ |
 | Amethyst | Gem Cutter | Work Station | Iron hammer+ |
 | Obsidian | Knapping (amethyst chisel or better) | Work Station | Amethyst hammer+ |
