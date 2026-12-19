@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "primalcraft:item/netherite_large_shield_entity",
-    "particle": "primalcraft:item/netherite_shield"
+    "particle": "primalcraft:item/netherite_large_shield_entity"
   },
   "elements": [
     {

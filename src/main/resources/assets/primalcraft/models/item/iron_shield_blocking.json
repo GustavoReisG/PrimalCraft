@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "primalcraft:item/iron_large_shield_entity",
-    "particle": "primalcraft:item/iron_shield"
+    "particle": "primalcraft:item/iron_large_shield_entity"
   },
   "elements": [
     {

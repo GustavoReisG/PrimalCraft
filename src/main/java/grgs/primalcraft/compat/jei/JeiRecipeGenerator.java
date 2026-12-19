@@ -1,16 +1,32 @@
 package grgs.primalcraft.compat.jei;
 
+import grgs.primalcraft.PrimalCraft;
 import grgs.primalcraft.block.GemCutterRecipes;
 import grgs.primalcraft.block.WorkStationCrafting;
 import grgs.primalcraft.item.ArmorPlating;
+import grgs.primalcraft.item.CarveGuide;
+import grgs.primalcraft.item.ChiselItem;
+import grgs.primalcraft.item.HammerCrushing;
+import grgs.primalcraft.item.HammerItem;
 import grgs.primalcraft.item.ModItems;
+import grgs.primalcraft.item.ShieldPlating;
+import grgs.primalcraft.pottery.ClayJarSize;
+import grgs.primalcraft.pottery.ClayMoldType;
+import grgs.primalcraft.pottery.JarMetal;
+import grgs.primalcraft.pottery.MoldCasting;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /** Builds JEI display recipes from in-code assembly / gem-cutter rules. */
 public final class JeiRecipeGenerator
@@ -29,7 +45,7 @@ public final class JeiRecipeGenerator
     {
         List<AssemblyRecipe> out = new ArrayList<>();
 
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(Items.STICK)),
                 stoneOrAnyHammer(),
                 new ItemStack(ModItems.SMALL_STICK.get()),
@@ -55,7 +71,7 @@ public final class JeiRecipeGenerator
         addCordSword(out, ModItems.COPPER_LONGBLADE.get(), ModItems.COPPER_SWORD_SUPPORT.get(), ModItems.COPPER_SWORD.get());
         addCordTool(out, Items.STICK, ModItems.COPPER_HAMMER_HEAD.get(), ModItems.COPPER_HAMMER.get());
         addCordTool(out, Items.STICK, ModItems.GOLDEN_HAMMER_HEAD.get(), ModItems.GOLDEN_HAMMER.get());
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(ModItems.COPPER_BLADE.get()), new ItemStack(ModItems.COPPER_BLADE.get())),
                 cordOrAnyHammer(),
                 new ItemStack(ModItems.COPPER_SHEARS.get()),
@@ -139,6 +155,21 @@ public final class JeiRecipeGenerator
         addArmorSet(out, ArmorPlating.PlateMaterial.NETHERITE, ModItems.NETHERITE_ARMOR_PLATE.get(),
                 Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
 
+        addShields(out, ArmorPlating.PlateMaterial.COPPER, ModItems.COPPER_ARMOR_PLATE.get(),
+                ModItems.COPPER_SHIELD.get(), ModItems.COPPER_SMALL_SHIELD.get());
+        addShields(out, ArmorPlating.PlateMaterial.IRON, ModItems.IRON_ARMOR_PLATE.get(),
+                ModItems.IRON_SHIELD.get(), ModItems.IRON_SMALL_SHIELD.get());
+        addShields(out, ArmorPlating.PlateMaterial.GOLD, ModItems.GOLDEN_ARMOR_PLATE.get(),
+                ModItems.GOLDEN_SHIELD.get(), ModItems.GOLDEN_SMALL_SHIELD.get());
+        addShields(out, ArmorPlating.PlateMaterial.AMETHYST, ModItems.AMETHYST_ARMOR_PLATE.get(),
+                ModItems.AMETHYST_SHIELD.get(), ModItems.AMETHYST_SMALL_SHIELD.get());
+        addShields(out, ArmorPlating.PlateMaterial.OBSIDIAN, ModItems.OBSIDIAN_ARMOR_PLATE.get(),
+                ModItems.OBSIDIAN_SHIELD.get(), ModItems.OBSIDIAN_SMALL_SHIELD.get());
+        addShields(out, ArmorPlating.PlateMaterial.DIAMOND, ModItems.DIAMOND_ARMOR_PLATE.get(),
+                ModItems.DIAMOND_SHIELD.get(), ModItems.DIAMOND_SMALL_SHIELD.get());
+        addShields(out, ArmorPlating.PlateMaterial.NETHERITE, ModItems.NETHERITE_ARMOR_PLATE.get(),
+                ModItems.NETHERITE_SHIELD.get(), ModItems.NETHERITE_SMALL_SHIELD.get());
+
         addRangedLimb(out, ModItems.COPPER_BOW_LIMB.get(), Items.BOW, ModItems.COPPER_BOW.get(), WorkStationCrafting.HammerTier.COPPER);
         addRangedLimb(out, ModItems.GOLDEN_BOW_LIMB.get(), Items.BOW, ModItems.GOLDEN_BOW.get(), WorkStationCrafting.HammerTier.COPPER);
         addRangedLimb(out, ModItems.IRON_BOW_LIMB.get(), Items.BOW, ModItems.IRON_BOW.get(), WorkStationCrafting.HammerTier.COPPER);
@@ -169,7 +200,7 @@ public final class JeiRecipeGenerator
     private static void addRangedLimb(List<AssemblyRecipe> out, Item limb, Item base, Item result,
                                       WorkStationCrafting.HammerTier min)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(base), new ItemStack(limb)),
                 hammersAtLeast(min),
                 new ItemStack(result),
@@ -179,7 +210,7 @@ public final class JeiRecipeGenerator
     private static void addTridentUpgrade(List<AssemblyRecipe> out, Item blade, Item result,
                                           WorkStationCrafting.HammerTier min)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(Items.TRIDENT), new ItemStack(blade, 3)),
                 hammersAtLeast(min),
                 new ItemStack(result),
@@ -188,7 +219,7 @@ public final class JeiRecipeGenerator
 
     private static void addCordTool(List<AssemblyRecipe> out, Item handle, Item head, Item result)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(handle), new ItemStack(head)),
                 cordOrAnyHammer(),
                 new ItemStack(result),
@@ -197,7 +228,7 @@ public final class JeiRecipeGenerator
 
     private static void addStoneTool(List<AssemblyRecipe> out, Item handle, Item head, Item result)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(handle), new ItemStack(head)),
                 stoneOrAnyHammer(),
                 new ItemStack(result),
@@ -206,7 +237,7 @@ public final class JeiRecipeGenerator
 
     private static void addCordSword(List<AssemblyRecipe> out, Item longblade, Item support, Item result)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(ModItems.SMALL_STICK.get()), new ItemStack(longblade), new ItemStack(support)),
                 cordOrAnyHammer(),
                 new ItemStack(result),
@@ -216,7 +247,7 @@ public final class JeiRecipeGenerator
     private static void addHammerTool(List<AssemblyRecipe> out, Item handle, Item head, Item result,
                                       WorkStationCrafting.HammerTier min)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(handle), new ItemStack(head)),
                 hammersAtLeast(min),
                 new ItemStack(result),
@@ -226,7 +257,7 @@ public final class JeiRecipeGenerator
     private static void addHammerShears(List<AssemblyRecipe> out, Item blade, Item result,
                                         WorkStationCrafting.HammerTier min)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(blade), new ItemStack(blade)),
                 hammersAtLeast(min),
                 new ItemStack(result),
@@ -236,7 +267,7 @@ public final class JeiRecipeGenerator
     private static void addHammerSword(List<AssemblyRecipe> out, Item longblade, Item support, Item result,
                                        WorkStationCrafting.HammerTier min)
     {
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(ModItems.SMALL_STICK.get()), new ItemStack(longblade), new ItemStack(support)),
                 hammersAtLeast(min),
                 new ItemStack(result),
@@ -256,11 +287,206 @@ public final class JeiRecipeGenerator
                                  Item result, ArmorPlating.PlateMaterial material)
     {
         int count = ArmorPlating.platesRequired(type);
-        out.add(new AssemblyRecipe(
+        out.add(AssemblyRecipe.of(
                 List.of(new ItemStack(leather), new ItemStack(plate, count)),
                 hammersAtLeast(material.minHammer()),
                 new ItemStack(result),
                 false));
+    }
+
+    private static void addShields(List<AssemblyRecipe> out, ArmorPlating.PlateMaterial material, Item plate,
+                                   Item large, Item small)
+    {
+        List<ItemStack> hammers = hammersAtLeast(material.minHammer());
+        out.add(AssemblyRecipe.of(
+                List.of(new ItemStack(Items.SHIELD), new ItemStack(plate, ShieldPlating.PLATES_REQUIRED)),
+                hammers,
+                new ItemStack(large),
+                false));
+        out.add(AssemblyRecipe.of(
+                List.of(new ItemStack(ModItems.SMALL_SHIELD.get()), new ItemStack(plate, ShieldPlating.PLATES_REQUIRED)),
+                hammers,
+                new ItemStack(small),
+                false));
+    }
+
+    /** Flint / obsidian plates carved with a chisel on the IWS or Work Station. */
+    public static List<AssemblyRecipe> knappingRecipes()
+    {
+        List<ItemStack> allChisels = allChisels();
+        List<ItemStack> obsidianChisels = allChisels.stream()
+                .filter(CarveGuide::canCarveObsidian)
+                .toList();
+
+        List<AssemblyRecipe> out = new ArrayList<>();
+        for (ClayMoldType type : ClayMoldType.values())
+        {
+            modItem("flint_" + type.partSuffix()).ifPresent(part -> out.add(AssemblyRecipe.of(
+                    List.of(new ItemStack(ModItems.FLINT_PLATE.get())),
+                    allChisels,
+                    new ItemStack(part),
+                    false)));
+        }
+        for (ClayMoldType type : ClayMoldType.values())
+        {
+            modItem("obsidian_" + type.partSuffix()).ifPresent(part -> out.add(AssemblyRecipe.of(
+                    List.of(new ItemStack(ModItems.OBSIDIAN_SHARD.get())),
+                    obsidianChisels,
+                    new ItemStack(part),
+                    false)));
+        }
+        return out;
+    }
+
+    /** Molten metal poured from a jar (held by tongs) into a fired clay mold. */
+    public static List<CastingRecipe> castingRecipes()
+    {
+        List<ItemStack> jars = List.of(
+                new ItemStack(ModItems.FIRED_CLAY_TINY_JAR.get()),
+                new ItemStack(ModItems.FIRED_CLAY_SMALL_JAR.get()),
+                new ItemStack(ModItems.FIRED_CLAY_MEDIUM_JAR.get()),
+                new ItemStack(ModItems.FIRED_CLAY_LARGE_JAR.get()));
+        List<ItemStack> tongs = List.of(
+                new ItemStack(ModItems.WOODEN_CRUCIBLE_TONGS.get()),
+                new ItemStack(ModItems.IRON_CRUCIBLE_TONGS.get()));
+
+        List<CastingRecipe> out = new ArrayList<>();
+        for (JarMetal metal : JarMetal.values())
+        {
+            for (ClayMoldType type : ClayMoldType.values())
+            {
+                int cost = type.castCostMb();
+                int ores = Math.max(1, cost / ClayJarSize.MB_PER_ORE);
+                MoldCasting.partFor(metal, type)
+                        .filter(part -> !part.isEmpty())
+                        .ifPresent(part -> out.add(new CastingRecipe(
+                                new ItemStack(metal.rawItem(), ores),
+                                jars,
+                                tongs,
+                                type.firedStack(),
+                                part,
+                                cost)));
+            }
+        }
+        return out;
+    }
+
+    /** Blocks broken with a hammer, grouped by drop (sand → fine dust, stone → gravel, ...). */
+    public static List<AssemblyRecipe> crushingRecipes()
+    {
+        Map<Item, List<ItemStack>> byDrop = new LinkedHashMap<>();
+        Map<Item, ItemStack> drops = new LinkedHashMap<>();
+        for (Block block : ForgeRegistries.BLOCKS)
+        {
+            ItemStack input = new ItemStack(block);
+            if (input.isEmpty())
+            {
+                continue;
+            }
+            HammerCrushing.crushDrop(block.defaultBlockState()).ifPresent(drop -> {
+                byDrop.computeIfAbsent(drop.getItem(), k -> new ArrayList<>()).add(input);
+                drops.putIfAbsent(drop.getItem(), drop);
+            });
+        }
+
+        List<ItemStack> hammers = new ArrayList<>();
+        for (Item item : ForgeRegistries.ITEMS)
+        {
+            if (item instanceof HammerItem)
+            {
+                hammers.add(new ItemStack(item));
+            }
+        }
+
+        List<AssemblyRecipe> out = new ArrayList<>();
+        for (Map.Entry<Item, List<ItemStack>> entry : byDrop.entrySet())
+        {
+            out.add(AssemblyRecipe.cycling(entry.getValue(), hammers, drops.get(entry.getKey())));
+        }
+        return out;
+    }
+
+    /** Clay block carved / cut on the Potter's Bench or Work Station, and tool parts imprinting molds. */
+    public static List<AssemblyRecipe> potteryRecipes()
+    {
+        List<ItemStack> clay = List.of(new ItemStack(Items.CLAY), new ItemStack(ModItems.CLAY_BLOCK.get()));
+        List<ItemStack> chisels = allChisels();
+
+        List<AssemblyRecipe> out = new ArrayList<>();
+        out.add(AssemblyRecipe.cycling(clay, chisels, new ItemStack(ModItems.CLAY_TINY_JAR.get())));
+        out.add(AssemblyRecipe.cycling(clay, chisels, new ItemStack(ModItems.CLAY_SMALL_JAR.get())));
+        out.add(AssemblyRecipe.cycling(clay, chisels, new ItemStack(ModItems.CLAY_MEDIUM_JAR.get())));
+        out.add(AssemblyRecipe.cycling(clay, chisels, new ItemStack(ModItems.CLAY_LARGE_JAR.get())));
+        out.add(AssemblyRecipe.cycling(clay, chisels, new ItemStack(ModItems.CLAY_BUCKET.get())));
+        out.add(AssemblyRecipe.cycling(clay,
+                List.of(new ItemStack(ModItems.NATURAL_FIBER.get()), new ItemStack(Items.STRING)),
+                new ItemStack(ModItems.CLAY_MOLD.get())));
+
+        for (ClayMoldType type : ClayMoldType.values())
+        {
+            List<ItemStack> parts = new ArrayList<>();
+            for (String material : TOOL_PART_MATERIALS)
+            {
+                modItem(material + "_" + type.partSuffix()).ifPresent(part -> parts.add(new ItemStack(part)));
+            }
+            if (parts.isEmpty())
+            {
+                continue;
+            }
+            out.add(AssemblyRecipe.cycling(List.of(new ItemStack(ModItems.CLAY_MOLD.get())), parts, type.rawStack()));
+        }
+        return out;
+    }
+
+    /** Unfired clay placed on a charcoal-fuelled Primal Oven. */
+    public static List<AssemblyRecipe> firingRecipes()
+    {
+        List<AssemblyRecipe> out = new ArrayList<>();
+        addFiring(out, ModItems.CLAY_TINY_JAR.get(), ModItems.FIRED_CLAY_TINY_JAR.get());
+        addFiring(out, ModItems.CLAY_SMALL_JAR.get(), ModItems.FIRED_CLAY_SMALL_JAR.get());
+        addFiring(out, ModItems.CLAY_MEDIUM_JAR.get(), ModItems.FIRED_CLAY_MEDIUM_JAR.get());
+        addFiring(out, ModItems.CLAY_LARGE_JAR.get(), ModItems.FIRED_CLAY_LARGE_JAR.get());
+        addFiring(out, ModItems.CLAY_BUCKET.get(), ModItems.FIRED_CLAY_BUCKET.get());
+        addFiring(out, ModItems.CLAY_MOLD.get(), ModItems.FIRED_CLAY_MOLD.get());
+        for (ClayMoldType type : ClayMoldType.values())
+        {
+            addFiring(out, type.rawItem().get(), type.firedItem().get());
+        }
+        return out;
+    }
+
+    private static void addFiring(List<AssemblyRecipe> out, Item raw, Item fired)
+    {
+        out.add(AssemblyRecipe.of(
+                List.of(new ItemStack(raw)),
+                List.of(new ItemStack(Items.CHARCOAL)),
+                new ItemStack(fired),
+                true));
+    }
+
+    private static final String[] TOOL_PART_MATERIALS = {
+            "flint", "copper", "golden", "iron", "amethyst", "obsidian", "diamond", "netherite"
+    };
+
+    private static List<ItemStack> allChisels()
+    {
+        List<ItemStack> list = new ArrayList<>();
+        for (Item item : ForgeRegistries.ITEMS)
+        {
+            if (item instanceof ChiselItem)
+            {
+                list.add(new ItemStack(item));
+            }
+        }
+        return list;
+    }
+
+    private static Optional<Item> modItem(String path)
+    {
+        ResourceLocation id = new ResourceLocation(PrimalCraft.MODID, path);
+        return ForgeRegistries.ITEMS.containsKey(id)
+                ? Optional.ofNullable(ForgeRegistries.ITEMS.getValue(id))
+                : Optional.empty();
     }
 
     private static List<ItemStack> cordOrAnyHammer()

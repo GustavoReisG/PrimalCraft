@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "primalcraft:item/copper_large_shield_entity",
-    "particle": "primalcraft:item/copper_shield"
+    "particle": "primalcraft:item/copper_large_shield_entity"
   },
   "elements": [
     {

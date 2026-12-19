@@ -71,8 +71,9 @@ public final class SurvivalGuideContent
                         ModItems.FLINT_SWORD_SUPPORT.get(), ModItems.FLINT_LONGBLADE.get())));
 
         // Pottery / casting setup
-        out.add(new Page("primalcraft.guide.t.p10", "primalcraft.guide.p.p10",
-                icons(ModItems.SMALL_STONE.get(), Items.CLAY, ModItems.FLINT_CHISEL.get())));
+        out.add(Page.withPhoto("primalcraft.guide.t.p10", "primalcraft.guide.p.p10",
+                icons(ModItems.SMALL_STONE.get(), Items.CLAY, ModItems.FLINT_CHISEL.get()),
+                tex("textures/gui/book/potters_bench.png"), 256, 227));
         out.add(Page.withIconsBelow("primalcraft.guide.t.p11", "primalcraft.guide.p.p11",
                 icons(ModItems.CLAY_TINY_JAR.get(), ModItems.CLAY_SMALL_JAR.get(),
                         ModItems.CLAY_MEDIUM_JAR.get(), ModItems.CLAY_LARGE_JAR.get(),
@@ -80,8 +81,9 @@ public final class SurvivalGuideContent
         out.add(new Page("primalcraft.guide.t.p12", "primalcraft.guide.p.p12",
                 icons(ModItems.CLAY_MOLD.get(), ModItems.FLINT_PICKAXE_HEAD.get(),
                         ModItems.CLAY_MOLD_PICKAXE_HEAD.get())));
-        out.add(new Page("primalcraft.guide.t.p13", "primalcraft.guide.p.p13",
-                icons(Items.CHARCOAL, Items.FLINT_AND_STEEL, Items.FLINT, ModItems.SMALL_STONE.get())));
+        out.add(Page.withPhoto("primalcraft.guide.t.p13", "primalcraft.guide.p.p13",
+                icons(Items.CHARCOAL, Items.FLINT_AND_STEEL, Items.FLINT, ModItems.SMALL_STONE.get()),
+                tex("textures/gui/book/primal_oven.png"), 256, 224));
 
         // Copper age onward
         out.add(new Page("primalcraft.guide.t.p14", "primalcraft.guide.p.p14",
@@ -116,6 +118,18 @@ public final class SurvivalGuideContent
                 icons(Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE,
                         ModItems.COPPER_ARMOR_PLATE.get(), ModItems.COPPER_CHESTPLATE.get(),
                         ModItems.AMETHYST_HELMET.get(), ModItems.OBSIDIAN_CHESTPLATE.get())));
+        out.add(Page.withIconsBelow("primalcraft.guide.t.p25", "primalcraft.guide.p.p25",
+                icons(Items.SHIELD, ModItems.SMALL_SHIELD.get(),
+                        ModItems.COPPER_ARMOR_PLATE.get(), ModItems.COPPER_SHIELD.get(),
+                        ModItems.IRON_SMALL_SHIELD.get(), ModItems.DIAMOND_SHIELD.get())));
+        out.add(Page.withIconsBelow("primalcraft.guide.t.p26", "primalcraft.guide.p.p26",
+                icons(Items.BOW, Items.CROSSBOW, ModItems.COPPER_BOW_LIMB.get(),
+                        ModItems.COPPER_BOW.get(), ModItems.IRON_CROSSBOW.get(),
+                        ModItems.DIAMOND_BOW.get())));
+        out.add(Page.withIconsBelow("primalcraft.guide.t.p27", "primalcraft.guide.p.p27",
+                icons(Items.TRIDENT, ModItems.COPPER_BLADE.get(),
+                        ModItems.COPPER_TRIDENT.get(), ModItems.IRON_TRIDENT.get(),
+                        ModItems.AMETHYST_TRIDENT.get(), ModItems.NETHERITE_TRIDENT.get())));
 
         return out;
     }

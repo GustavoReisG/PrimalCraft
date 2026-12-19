@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "primalcraft:item/golden_large_shield_entity",
-    "particle": "primalcraft:item/golden_shield"
+    "particle": "primalcraft:item/golden_large_shield_entity"
   },
   "elements": [
     {

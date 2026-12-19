@@ -2,7 +2,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "0": "primalcraft:item/obsidian_large_shield_entity",
-    "particle": "primalcraft:item/obsidian_shield"
+    "particle": "primalcraft:item/obsidian_large_shield_entity"
   },
   "elements": [
     {

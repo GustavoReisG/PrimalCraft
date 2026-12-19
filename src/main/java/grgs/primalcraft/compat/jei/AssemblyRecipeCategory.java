@@ -69,7 +69,7 @@ public final class AssemblyRecipeCategory implements IRecipeCategory<AssemblyRec
         for (int i = 0; i < inputs; i++)
         {
             builder.addSlot(RecipeIngredientRole.INPUT, startX + i * SLOT, INPUT_Y)
-                    .addItemStack(recipe.inputs().get(i))
+                    .addItemStacks(recipe.inputs().get(i))
                     .setBackground(slot, -1, -1);
         }
 

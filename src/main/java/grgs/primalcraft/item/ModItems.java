@@ -7,6 +7,9 @@ import grgs.primalcraft.pottery.ClayMoldType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
@@ -24,6 +27,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public final class ModItems
 {
@@ -104,6 +108,18 @@ public final class ModItems
     public static final RegistryObject<Item> FIRED_CLAY_WATER_BUCKET = ITEMS.register("fired_clay_water_bucket",
             () -> new FiredClayBucketItem(() -> Fluids.WATER,
                     new Item.Properties().craftRemainder(FIRED_CLAY_BUCKET.get()).stacksTo(1)));
+    public static final RegistryObject<Item> FIRED_CLAY_COD_BUCKET = mobBucket("fired_clay_cod_bucket",
+            () -> EntityType.COD, () -> SoundEvents.BUCKET_EMPTY_FISH);
+    public static final RegistryObject<Item> FIRED_CLAY_SALMON_BUCKET = mobBucket("fired_clay_salmon_bucket",
+            () -> EntityType.SALMON, () -> SoundEvents.BUCKET_EMPTY_FISH);
+    public static final RegistryObject<Item> FIRED_CLAY_PUFFERFISH_BUCKET = mobBucket("fired_clay_pufferfish_bucket",
+            () -> EntityType.PUFFERFISH, () -> SoundEvents.BUCKET_EMPTY_FISH);
+    public static final RegistryObject<Item> FIRED_CLAY_TROPICAL_FISH_BUCKET = mobBucket("fired_clay_tropical_fish_bucket",
+            () -> EntityType.TROPICAL_FISH, () -> SoundEvents.BUCKET_EMPTY_FISH);
+    public static final RegistryObject<Item> FIRED_CLAY_AXOLOTL_BUCKET = mobBucket("fired_clay_axolotl_bucket",
+            () -> EntityType.AXOLOTL, () -> SoundEvents.BUCKET_EMPTY_AXOLOTL);
+    public static final RegistryObject<Item> FIRED_CLAY_TADPOLE_BUCKET = mobBucket("fired_clay_tadpole_bucket",
+            () -> EntityType.TADPOLE, () -> SoundEvents.BUCKET_EMPTY_TADPOLE);
 
     public static final RegistryObject<Item> WOODEN_CRUCIBLE_TONGS = ITEMS.register("wooden_crucible_tongs",
             () -> new CrucibleTongsItem(ClayJarSize.SMALL, new Item.Properties().defaultDurability(Tiers.WOOD.getUses())));
@@ -483,6 +499,13 @@ public final class ModItems
     private static RegistryObject<Item> part(String name)
     {
         return ITEMS.register(name, () -> new Item(new Item.Properties()));
+    }
+
+    private static RegistryObject<Item> mobBucket(String name, Supplier<? extends EntityType<?>> entity,
+                                                  Supplier<? extends SoundEvent> emptySound)
+    {
+        return ITEMS.register(name, () -> new FiredClayMobBucketItem(entity, emptySound,
+                new Item.Properties().stacksTo(1)));
     }
 
     private static RegistryObject<Item> shield(String name, ModShieldItem.Form form, ShieldTier tier,
