@@ -1,5 +1,6 @@
 package grgs.primalcraft.block;
 
+import grgs.primalcraft.client.GroundBlockParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +26,10 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.client.extensions.common.IClientBlockExtensions;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
 
 /**
  * Ground flint with horizontal facing (model rotates on placement / worldgen).
@@ -370,6 +374,12 @@ public class FlintBlock extends HorizontalDirectionalBlock
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
     {
         return new ItemStack(net.minecraft.world.item.Items.FLINT);
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientBlockExtensions> consumer)
+    {
+        consumer.accept(GroundBlockParticles.EXTENSIONS);
     }
 
     @Override

@@ -608,7 +608,7 @@ public final class ModEvents
     }
 
     /**
-     * Ground small_stone / stone pile: cancel break unless holding a flint+ pickaxe (creative exempt).
+     * Stone pile: cancel break unless holding a flint+ pickaxe (creative exempt).
      */
     @SubscribeEvent
     public static void onBreakSmallStone(BlockEvent.BreakEvent event)
@@ -619,7 +619,7 @@ public final class ModEvents
             return;
         }
         BlockState state = event.getState();
-        if (!state.is(ModBlocks.SMALL_STONE.get()) && !state.is(ModBlocks.STONE_PILE.get()))
+        if (!state.is(ModBlocks.STONE_PILE.get()))
         {
             return;
         }
