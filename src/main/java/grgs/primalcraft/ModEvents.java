@@ -608,28 +608,6 @@ public final class ModEvents
     }
 
     /**
-     * Stone pile: cancel break unless holding a flint+ pickaxe (creative exempt).
-     */
-    @SubscribeEvent
-    public static void onBreakSmallStone(BlockEvent.BreakEvent event)
-    {
-        Player player = event.getPlayer();
-        if (player == null || player.getAbilities().instabuild)
-        {
-            return;
-        }
-        BlockState state = event.getState();
-        if (!state.is(ModBlocks.STONE_PILE.get()))
-        {
-            return;
-        }
-        if (!ToolTiers.isFlintOrBetterPickaxe(player.getMainHandItem()))
-        {
-            event.setCanceled(true);
-        }
-    }
-
-    /**
      * Vanilla clay block placed onto / above an Improvised Potter's Bench becomes primalcraft:clay_block.
      */
     @SubscribeEvent

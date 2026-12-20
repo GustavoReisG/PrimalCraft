@@ -3,7 +3,6 @@ package grgs.primalcraft.block;
 import grgs.primalcraft.block.entity.ImprovisedWorkStationBlockEntity;
 import grgs.primalcraft.block.entity.StoneStationBlockEntity;
 import grgs.primalcraft.item.ModItems;
-import grgs.primalcraft.util.ToolTiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -39,7 +38,7 @@ public class StoneStationBlock extends Block implements EntityBlock
     {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE)
-                .strength(0.2f)
+                .strength(0.5f)
                 .sound(SoundType.STONE)
                 .noOcclusion());
     }
@@ -100,11 +99,6 @@ public class StoneStationBlock extends Block implements EntityBlock
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder)
     {
         List<ItemStack> drops = new ArrayList<>();
-        ItemStack tool = builder.getParameter(LootContextParams.TOOL);
-        if (tool == null || !ToolTiers.isFlintOrBetterPickaxe(tool))
-        {
-            return drops;
-        }
         BlockEntity be = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (be instanceof StoneStationBlockEntity station)
         {
